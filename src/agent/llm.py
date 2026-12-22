@@ -27,7 +27,9 @@ class LLMClient:
         max_tokens: int = 256,
         timeout_s: float = 300,
         retries: int = 3,
+        stop: list[str] | None = None,
     ):
+        self.stop = stop
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model, self.temperature, self.top_p = model, temperature, top_p
         self.max_tokens, self.timeout_s, self.retries = max_tokens, timeout_s, retries
@@ -42,6 +44,8 @@ class LLMClient:
         }
         if seed is not None:
             body["seed"] = seed
+        if self.stop:
+            body["stop"] = self.stop
         last: Exception | None = None
         for attempt in range(self.retries):
             try:

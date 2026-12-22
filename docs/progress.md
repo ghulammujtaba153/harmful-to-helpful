@@ -14,3 +14,11 @@
 - Runner v0.2.0: zstd installed before Ollama; ALFWorld data, Ollama models, code and caches in /tmp; text-only ALFWorld data (no 178 MB MaskRCNN). Pushed run 3 failed again at HF_TOKEN: pushed versions get no Kaggle secrets.
 - Runner v0.3.0: no token on Kaggle; GitHub archives output to HF and packs finished episodes into the next notebook (docs/decisions.md). 25 tests pass, incl. a simulated two-session Kaggle cycle.
 - Next: 5-game smoke run (`configs/smoke_5.yaml`) on Kaggle. Needs GitHub secret `HF_API_TOKEN`.
+
+## 2026-12-22 (evening) — first full Kaggle run
+- `phase0_smoke_5` (runner v0.3.0, git e5314b0): STATUS `COMPLETE 5/5`, archived to HF `runs/phase0_smoke_5/`. Pipeline check only, not a result.
+- Timing: Kaggle session 22 min = ~11 min setup (pip, ALFWorld data, Ollama + qwen2.5:14b pull) + ~11 min for 5 episodes (18–284 s each). Output 1.9 MB.
+- Works end to end: no-token notebook, zstd/Ollama, text-only ALFWorld data, stratified train games, bundle backend, GitHub/manual collect into HF.
+- Parser check: all rejected actions were genuinely not admissible. Bug found: the model sometimes invents "Observation: …/Action: …" turns and the parser took the last Action. Fixed (first Action, `stop: ["\nObservation:"]`), tests updated.
+- Next: 20-game baseline check (`configs/phase0_baseline.yaml`, ~1 GPU-h) with the parser fix; Phase 1 literature review.
+- GPU-hours this week: ~0.4.

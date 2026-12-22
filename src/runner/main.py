@@ -148,7 +148,8 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
     env = make_env(cfg["env"])
     m = cfg["model"]
     llm = LLMClient(m["base_url"], m["name"], temperature=m.get("temperature", 1.0),
-                    top_p=m.get("top_p", 1.0), max_tokens=m.get("max_tokens", 256))
+                    top_p=m.get("top_p", 1.0), max_tokens=m.get("max_tokens", 256),
+                    stop=m.get("stop", ["\nObservation:"]))
     conditions = {c: make_condition(c) for c in cfg["conditions"]}
 
     plan = build_plan(cfg, env)

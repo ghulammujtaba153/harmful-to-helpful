@@ -27,9 +27,14 @@ _ACTION_RE = re.compile(r"^\s*action\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTIL
 
 
 def parse_action(text: str) -> str:
-    """Last 'Action:' line; falls back to the last non-empty line."""
+    """First 'Action:' line, ignoring anything the model invents after an 'Observation:'.
+
+    Falls back to the first non-empty line that is not a 'Think:' line.
+    """
+    text = re.split(r"^\s*observation\s*:", text, maxsplit=1, flags=re.IGNORECASE | re.MULTILINE)[0]
     found = _ACTION_RE.findall(text)
-    raw = found[-1] if found else next((l for l in reversed(text.splitlines()) if l.strip()), "")
+    lines = [l for l in text.splitlines() if l.strip() and not re.match(r"\s*think\s*:", l, re.IGNORECASE)]
+    raw = found[0] if found else (lines[0] if lines else "")
     raw = raw.strip().strip("`'\"").strip()
     raw = re.sub(r"^>\s*", "", raw)
     return re.sub(r"\s+", " ", raw.rstrip(".")).lower()
