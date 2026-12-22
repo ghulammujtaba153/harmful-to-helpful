@@ -1,0 +1,17 @@
+# secrets — never commit
+.env
+*.env
+!.env.example
+kaggle.json
+
+# local tooling
+.venv/
+_vendor/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output and raw run data (raw logs live on the HF checkpoint repo)
+build/
+runs/*/
+!runs/REGISTRY.md

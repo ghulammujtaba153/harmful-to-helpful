@@ -1,0 +1,7 @@
+# Local (laptop) environment: tests, kernel builder, analysis. Install into .venv.
+pytest
+pyyaml
+python-dotenv
+huggingface_hub
+kaggle
+requests

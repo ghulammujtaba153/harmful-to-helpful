@@ -1,0 +1,103 @@
+"""ReAct-style agent loop: think / act, one LLM call per step."""
+from __future__ import annotations
+
+import hashlib
+import re
+import time
+
+from .envs import Observation
+from .llm import LLMClient
+
+SYSTEM_PROMPT = """You are an agent in a text-based household environment.
+Each turn, reply with exactly two lines:
+Think: <one short sentence of reasoning>
+Action: <one command, copied exactly from the admissible commands>"""
+
+STEP_TEMPLATE = """{memory}Task: {task}
+{history}Observation: {obs}
+
+Admissible commands:
+{admissible}
+
+What is your next action?"""
+
+PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest()[:12]
+
+_ACTION_RE = re.compile(r"^\s*action\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+
+
+def parse_action(text: str) -> str:
+    """Last 'Action:' line; falls back to the last non-empty line."""
+    found = _ACTION_RE.findall(text)
+    raw = found[-1] if found else next((l for l in reversed(text.splitlines()) if l.strip()), "")
+    raw = raw.strip().strip("`'\"").strip()
+    raw = re.sub(r"^>\s*", "", raw)
+    return re.sub(r"\s+", " ", raw.rstrip(".")).lower()
+
+
+def run_episode(
+    env,
+    game_id: str,
+    llm: LLMClient,
+    max_steps: int,
+    seed: int,
+    condition=None,
+    history_window: int = 30,
+) -> dict:
+    """Play one game. `condition.prepare` sees the first observation (retrieval key)."""
+    t0 = time.monotonic()
+    obs: Observation = env.reset(game_id)
+    task = obs.task
+    mem = condition.prepare(game_id, obs.text, task) if condition is not None else None
+    memory_text = mem.text if mem else ""
+    steps: list[dict] = []
+    tokens_in = tokens_out = calls = invalid = 0
+    won = False
+    for step in range(max_steps):
+        hist = "".join(
+            f"Observation: {s['obs']}\nAction: {s['action']}\n" for s in steps[-history_window:]
+        )
+        prompt = STEP_TEMPLATE.format(
+            memory=f"Relevant past experience:\n{memory_text}\n\n" if memory_text else "",
+            task=task,
+            history=hist,
+            obs=obs.text,
+            admissible="\n".join(f"- {a}" for a in obs.admissible),
+        )
+        reply = llm.chat(
+            [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+            seed=(seed * 1_000_003 + step) % 2**31,
+        )
+        calls += 1
+        tokens_in += reply.prompt_tokens
+        tokens_out += reply.completion_tokens
+        action = parse_action(reply.text)
+        was_admissible = action in obs.admissible if obs.admissible else None
+        prev_obs = obs.text
+        obs = env.step(action)
+        rejected = obs.rejected
+        invalid += int(rejected)
+        steps.append({
+            "step": step, "obs": prev_obs, "raw": reply.text, "action": action,
+            "admissible": was_admissible, "rejected": rejected, "next_obs": obs.text,
+        })
+        if obs.won:
+            won = True
+            break
+        if obs.done:
+            break
+    return {
+        "success": won,
+        "steps": len(steps),
+        "invalid_actions": invalid,
+        "invalid_rate": invalid / len(steps) if steps else 0.0,
+        "prompt_tokens": tokens_in,
+        "completion_tokens": tokens_out,
+        "llm_calls": calls + (mem.extra_llm_calls if mem else 0),
+        "extra_tokens": mem.extra_tokens if mem else 0,
+        "memory_ids": mem.memory_ids if mem else [],
+        "intervention": mem.intervention if mem else "none",
+        "wall_time_s": round(time.monotonic() - t0, 3),
+        "task": task,
+        "transcript": steps,
+    }

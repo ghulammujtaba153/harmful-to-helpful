@@ -1,0 +1,184 @@
+"""Pack src/ + configs/ into one Kaggle notebook plus kernel-metadata.json.
+
+    python tools/build_kernel.py --config configs/phase0_baseline.yaml --out build/kernel
+    kaggle kernels push -p build/kernel --accelerator NvidiaTeslaT4
+
+One kernel per Kaggle account (default slug `memp-runner`), reused by every run:
+  * the HF_TOKEN secret only has to be attached once, in the Kaggle editor;
+  * "refuse to push while running" then also means one writer per checkpoint.
+The notebook never contains a token: it reads HF_TOKEN from Kaggle secrets.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKED = ["src", "configs", "requirements-kaggle.txt"]
+SKIP_PARTS = {"__pycache__", ".pytest_cache"}
+DEFAULT_OWNER = "saminaakbar"
+DEFAULT_SLUG = "memp-runner"
+
+
+def git_sha() -> str:
+    try:
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+                                      stderr=subprocess.DEVNULL).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain", "--", *PACKED], cwd=ROOT, text=True)
+        return sha + ("-dirty" if dirty.strip() else "")
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def pack(sha: str) -> str:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for item in PACKED:
+            p = ROOT / item
+            files = [p] if p.is_file() else sorted(x for x in p.rglob("*") if x.is_file())
+            for f in files:
+                if SKIP_PARTS & set(f.parts) or f.suffix == ".pyc" or f.name.startswith(".env"):
+                    continue
+                z.write(f, f.relative_to(ROOT).as_posix())
+        z.writestr("GIT_SHA", sha + "\n")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def _code(src: str) -> dict:
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+            "source": src.strip("\n").splitlines(keepends=True)}
+
+
+def _md(src: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {}, "source": src.strip("\n").splitlines(keepends=True)}
+
+
+def notebook(cfg: dict, config_rel: str, payload: str, sha: str) -> dict:
+    model = cfg["model"]
+    cells = [
+        _md(f"# memp runner: `{cfg['run_name']}`\n\nconfig `{config_rel}`, git `{sha}`. "
+            "Built by `tools/build_kernel.py`; do not edit by hand."),
+        _code(f'''
+import base64, io, os, zipfile
+CODE = "/kaggle/working/code"
+PAYLOAD = "{payload}"
+zipfile.ZipFile(io.BytesIO(base64.b64decode(PAYLOAD))).extractall(CODE)
+os.chdir(CODE)
+print(open("GIT_SHA").read())
+'''),
+        _code('''
+import os
+try:
+    from kaggle_secrets import UserSecretsClient
+    os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+except Exception as e:
+    raise SystemExit(
+        "HF_TOKEN secret is missing. In the Kaggle editor: Add-ons > Secrets > attach HF_TOKEN "
+        f"to this notebook, then run it again. ({e!r})"
+    )
+print("HF_TOKEN loaded")
+'''),
+        _code('''
+!pip install -q -r requirements-kaggle.txt
+!nvidia-smi
+'''),
+    ]
+    if cfg["env"].get("type") == "alfworld":
+        cells.append(_code('''
+import os, subprocess
+os.environ["ALFWORLD_DATA"] = "/kaggle/working/alfworld_data"
+if not os.path.isdir(os.path.join(os.environ["ALFWORLD_DATA"], "json_2.1.1")):
+    subprocess.run(["alfworld-download"], check=True, env=os.environ)
+'''))
+    if model.get("server") == "ollama":
+        ctx = int(model.get("num_ctx", 16384))
+        cells.append(_code(f'''
+import os, subprocess, time, requests
+subprocess.run("curl -fsSL https://ollama.com/install.sh | sh", shell=True, check=True)
+env = dict(os.environ, OLLAMA_CONTEXT_LENGTH="{ctx}", OLLAMA_NUM_PARALLEL="1", OLLAMA_KEEP_ALIVE="24h")
+server = subprocess.Popen(["ollama", "serve"], env=env, stdout=open("/kaggle/working/ollama.log", "w"),
+                          stderr=subprocess.STDOUT)
+for _ in range(60):
+    try:
+        requests.get("http://127.0.0.1:11434/api/version", timeout=2); break
+    except Exception:
+        time.sleep(2)
+else:
+    raise SystemExit("ollama did not start; see /kaggle/working/ollama.log")
+subprocess.run(["ollama", "pull", "{model["name"]}"], check=True)
+'''))
+    cells.append(_code(f'''
+import os, subprocess, sys
+env = dict(os.environ, PYTHONPATH="src", PYTHONUNBUFFERED="1")
+rc = subprocess.run([sys.executable, "-m", "runner.main", "--config", "{config_rel}",
+                     "--runs-root", "/kaggle/working/runs"], env=env).returncode
+print(open("/kaggle/working/runs/{cfg["run_name"]}/STATUS.txt").read())
+if rc != 0:
+    raise SystemExit(f"runner exited with code {{rc}}")
+'''))
+    return {
+        "cells": cells,
+        "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                     "language_info": {"name": "python"}},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
+def kernel_id(cfg: dict) -> str:
+    k = cfg.get("kaggle", {})
+    return f"{k.get('owner', DEFAULT_OWNER)}/{k.get('kernel_slug', DEFAULT_SLUG)}"
+
+
+def build(config: str, out: str) -> Path:
+    config_path = (ROOT / config).resolve() if not Path(config).is_absolute() else Path(config)
+    cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config_rel = config_path.relative_to(ROOT).as_posix()
+    sha = git_sha()
+    out_dir = Path(out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    nb = notebook(cfg, config_rel, pack(sha), sha)
+    (out_dir / "runner.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
+    kid = kernel_id(cfg)
+    meta = {
+        "id": kid,
+        "title": kid.split("/")[1],
+        "code_file": "runner.ipynb",
+        "language": "python",
+        "kernel_type": "notebook",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_internet": True,
+        "dataset_sources": [],
+        "competition_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+    (out_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return out_dir
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--out", default="build/kernel")
+    ap.add_argument("--print-kernel-id", action="store_true")
+    a = ap.parse_args(argv)
+    if a.print_kernel_id:
+        print(kernel_id(yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))))
+        return 0
+    d = build(a.config, a.out)
+    print(f"built {d / 'runner.ipynb'} for {kernel_id(yaml.safe_load(Path(a.config).read_text(encoding='utf-8')))}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,5 @@
+# Installed inside the Kaggle runner notebook.
+alfworld==0.4.2
+pyyaml
+huggingface_hub
+requests

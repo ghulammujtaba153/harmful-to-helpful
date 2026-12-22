@@ -1,0 +1,19 @@
+# Laptop smoke run with no GPU: start `python tests/mock_llm.py --port 8765` first.
+run_name: local_mock_smoke
+model:
+  name: mock
+  server: mock
+  base_url: http://127.0.0.1:8765/v1
+env:
+  type: mock
+  n_games: 24
+  max_steps: 20
+splits:
+  dev: {n: 6}
+  test: {n: 6}
+conditions: [no_memory]
+seeds: [0]
+checkpoint:
+  backend: local
+  local_root: build/local_checkpoints
+  upload_interval_s: 0

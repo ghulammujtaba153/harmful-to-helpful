@@ -1,0 +1,206 @@
+"""Environment wrappers with one interface:
+
+    env.list_games(split, n=None, stratify=True, offset=0) -> list[str]   (stable game ids)
+    env.reset(game_id) -> Observation
+    env.step(action)   -> Observation
+
+`MockEnv` runs anywhere (tests, laptop). `AlfWorldEnv` needs `alfworld==0.4.2`
+and its data (Linux / Kaggle only; TextWorld does not run on Windows).
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import os
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+REJECTED_OBS = "Nothing happens."
+
+
+@dataclass
+class Observation:
+    text: str
+    admissible: list[str] = field(default_factory=list)
+    done: bool = False
+    won: bool = False
+    task: str = ""
+
+    @property
+    def rejected(self) -> bool:
+        return self.text.strip() == REJECTED_OBS
+
+
+def stratified(games_by_type: dict[str, list[str]], n: int | None, offset: int = 0) -> list[str]:
+    """Round-robin over task types in a fixed order, so any prefix is balanced."""
+    types = sorted(games_by_type)
+    pools = {t: sorted(games_by_type[t]) for t in types}
+    order, i = [], 0
+    while any(i < len(pools[t]) for t in types):
+        order += [pools[t][i] for t in types if i < len(pools[t])]
+        i += 1
+    order = order[offset:]
+    return order if n is None else order[:n]
+
+
+# --------------------------------------------------------------------------- mock
+
+
+class MockEnv:
+    """Deterministic toy household: put the target object on the target receptacle."""
+
+    TYPES = ["clean", "cool", "heat", "look", "pick", "pick_two"]
+    OBJECTS = ["apple", "mug", "book", "knife", "plate", "towel"]
+    RECEPS = ["countertop", "shelf", "drawer", "fridge", "sinkbasin", "desk"]
+
+    def __init__(self, n_games: int = 24, max_steps: int = 50):
+        self.n_games, self.max_steps = n_games, max_steps
+        self._game: str | None = None
+
+    def list_games(self, split: str, n: int | None = None, stratify: bool = True, offset: int = 0):
+        by_type = defaultdict(list)
+        for i in range(self.n_games):
+            by_type[self.TYPES[i % len(self.TYPES)]].append(f"{split}/{self.TYPES[i % len(self.TYPES)]}-{i:03d}")
+        if stratify:
+            return stratified(by_type, n, offset)
+        flat = sorted(g for v in by_type.values() for g in v)[offset:]
+        return flat if n is None else flat[:n]
+
+    def _h(self, *parts) -> int:
+        return int(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest(), 16)
+
+    def reset(self, game_id: str) -> Observation:
+        self._game, self._steps, self._holding, self._at = game_id, 0, False, None
+        h = self._h(game_id)
+        self._obj = f"{self.OBJECTS[h % 6]} 1"
+        self._src = f"{self.RECEPS[(h // 6) % 6]} 1"
+        self._dst = f"{self.RECEPS[((h // 36) % 5 + 1 + (h // 6) % 6) % 6]} 1"
+        self.task = f"put a {self._obj[:-2]} in {self._dst[:-2]}."
+        text = (
+            f"You are in the middle of a room. Looking quickly around you, you see a "
+            f"{', a '.join(r + ' 1' for r in self.RECEPS)}.\n\nYour task is to: {self.task}"
+        )
+        return Observation(text, self._admissible(), task=self.task)
+
+    def _admissible(self) -> list[str]:
+        cmds = [f"go to {r} 1" for r in self.RECEPS] + ["look", "inventory"]
+        if self._at == self._src and not self._holding:
+            cmds.append(f"take {self._obj} from {self._src}")
+        if self._holding and self._at:
+            cmds.append(f"move {self._obj} to {self._at}")
+        return sorted(cmds)
+
+    def step(self, action: str) -> Observation:
+        assert self._game is not None, "reset() first"
+        self._steps += 1
+        a = action.strip().lower()
+        if a not in self._admissible():
+            text = REJECTED_OBS
+        elif a.startswith("go to "):
+            self._at = a[6:]
+            sees = f"a {self._obj}" if self._at == self._src and not self._holding else "nothing"
+            text = f"You arrive at {self._at}. On the {self._at}, you see {sees}."
+        elif a.startswith("take "):
+            self._holding, text = True, f"You pick up the {self._obj} from the {self._src}."
+        elif a.startswith("move "):
+            self._holding = False
+            text = f"You move the {self._obj} to the {self._at}."
+            if self._at == self._dst:
+                return Observation(text, [], done=True, won=True, task=self.task)
+        else:
+            text = "You look around." if a == "look" else "You are carrying nothing."
+        done = self._steps >= self.max_steps
+        return Observation(text, self._admissible(), done=done, task=self.task)
+
+
+# --------------------------------------------------------------------------- alfworld
+
+ALFWORLD_SPLITS = {
+    "train": "train",
+    "dev": "valid_seen",  # eval_in_distribution, 140 games
+    "test": "valid_unseen",  # eval_out_of_distribution, 134 games
+}
+TASK_TYPE_RE = re.compile(r"^(pick_and_place_simple|look_at_obj_in_light|pick_clean_then_place_in_recep|"
+                          r"pick_heat_then_place_in_recep|pick_cool_then_place_in_recep|pick_two_obj_and_place)")
+
+
+class AlfWorldEnv:
+    """One TextWorld env per game file, so any game can be played by id (needed for resume).
+
+    UNTESTED LOCALLY: validate with the Kaggle smoke run before trusting it.
+    """
+
+    def __init__(self, max_steps: int = 50, data_dir: str | None = None):
+        self.max_steps = max_steps
+        self.data_dir = data_dir or os.environ.get("ALFWORLD_DATA") or os.path.expanduser("~/.cache/alfworld")
+        self._env = None
+
+    def _game_files(self, split: str) -> list[str]:
+        root = os.path.join(self.data_dir, "json_2.1.1", ALFWORLD_SPLITS[split])
+        files = sorted(glob.glob(os.path.join(root, "*", "*", "game.tw-pddl")))
+        if not files:
+            raise FileNotFoundError(f"no ALFWorld games under {root}; run `alfworld-download`")
+        return files
+
+    def _game_id(self, path: str) -> str:
+        rel = os.path.relpath(os.path.dirname(path), os.path.join(self.data_dir, "json_2.1.1"))
+        return rel.replace(os.sep, "/")
+
+    def list_games(self, split: str, n: int | None = None, stratify: bool = True, offset: int = 0):
+        by_type = defaultdict(list)
+        for f in self._game_files(split):
+            gid = self._game_id(f)
+            m = TASK_TYPE_RE.match(gid.split("/")[1])
+            by_type[m.group(1) if m else "other"].append(gid)
+        if stratify:
+            return stratified(by_type, n, offset)
+        flat = sorted(g for v in by_type.values() for g in v)[offset:]
+        return flat if n is None else flat[:n]
+
+    def reset(self, game_id: str) -> Observation:
+        import textworld
+        import textworld.gym
+        from alfworld.agents.environment.alfred_tw_env import AlfredDemangler, AlfredInfos
+
+        if self._env is not None:
+            self._env.close()
+        path = os.path.join(self.data_dir, "json_2.1.1", game_id, "game.tw-pddl")
+        infos = textworld.EnvInfos(won=True, admissible_commands=True, extras=["gamefile"])
+        env_id = textworld.gym.register_game(
+            path, infos, max_episode_steps=self.max_steps, wrappers=[AlfredDemangler(), AlfredInfos]
+        )
+        self._env = textworld.gym.make(env_id)
+        obs, info = self._env.reset()
+        text = _one(obs)
+        text = text.split("\n\n", 1)[-1] if "-= Welcome" in text else text
+        task = text.split("Your task is to:")[-1].strip() if "Your task is to:" in text else ""
+        return Observation(text, list(_one_list(info["admissible_commands"])), task=task)
+
+    def step(self, action: str) -> Observation:
+        obs, _score, done, info = self._env.step(action)
+        return Observation(
+            _one(obs),
+            list(_one_list(info["admissible_commands"])),
+            done=bool(_one(done)),
+            won=bool(_one(info["won"])),
+        )
+
+
+def _one(x):
+    """Unbatch a scalar or string: TextWorld returns 1-tuples when batched."""
+    return x[0] if isinstance(x, (list, tuple)) else x
+
+
+def _one_list(x):
+    """Unbatch a list of strings: batched gives [[...]], plain gives [...]."""
+    return x[0] if x and isinstance(x[0], (list, tuple)) else x
+
+
+def make_env(cfg: dict):
+    kind = cfg.get("type", "alfworld")
+    if kind == "mock":
+        return MockEnv(n_games=cfg.get("n_games", 24), max_steps=cfg.get("max_steps", 50))
+    if kind == "alfworld":
+        return AlfWorldEnv(max_steps=cfg.get("max_steps", 50), data_dir=cfg.get("data_dir"))
+    raise ValueError(f"unknown env type {kind!r}")

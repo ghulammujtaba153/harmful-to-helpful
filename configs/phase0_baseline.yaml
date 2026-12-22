@@ -1,0 +1,32 @@
+# Phase 0 step 6: fresh pipeline check of the no-memory (ReAct) baseline.
+# Validates the pipeline only. These episodes are NOT used in the paper.
+# Uses 20 stratified TRAIN games, so the evaluation splits stay untouched (§6.9).
+# Model = the pilot's, only so the numbers can be compared with the pilot.
+# The paper's models are chosen in Phase 4 (docs/models.md).
+run_name: phase0_baseline_check
+model:
+  name: qwen2.5:14b
+  server: ollama
+  base_url: http://127.0.0.1:11434/v1
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 256
+  num_ctx: 16384
+env:
+  type: alfworld
+  max_steps: 50
+splits:
+  pipeline_check:
+    source: train
+    n: 20
+    stratify: true
+conditions: [no_memory]
+seeds: [0]
+checkpoint:
+  backend: hf
+  repo_id: Mujtabaai/memp-checkpoints
+  upload_interval_s: 600
+time_budget_s: 40500   # 11h15m
+kaggle:
+  owner: saminaakbar
+  kernel_slug: memp-runner
