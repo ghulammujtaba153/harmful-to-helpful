@@ -1,12 +1,16 @@
 name: Run on Kaggle
 
-# Starts an experiment on Kaggle (account: saminaakbar, kernel: memp-runner).
+# Runs experiments on Kaggle (account saminaakbar, kernel memp-runner) and archives
+# results in the HF dataset. The notebook has no HF token: this workflow moves results.
+#
 #   * manual: Actions > Run on Kaggle > Run workflow, pick a config;
-#   * on push to main: only if the commit message contains [run] (default config)
-#     or [run:configs/<file>.yaml] (that config), so ordinary commits don't burn
-#     the ~30 GPU-h/week quota;
-#   * scheduled auto-resume: only if repo variable AUTO_RESUME == 'true'.
-# Secrets: KAGGLE_API_TOKEN (and KAGGLE_USERNAME if the CLI needs it), HF_API_TOKEN (auto-resume only).
+#   * push to main: only if the commit message contains [run] (default config)
+#     or [run:configs/<file>.yaml], so ordinary commits don't burn the GPU quota;
+#   * hourly: archive the finished session's output into HF; if repo variable
+#     AUTO_RESUME == 'true' and the run is PARTIAL, push it again to resume.
+#
+# Each start: collect last output -> HF, pull finished episodes from HF -> pack them
+# into the notebook -> push. Secrets: KAGGLE_API_TOKEN, KAGGLE_USERNAME, HF_API_TOKEN.
 
 on:
   workflow_dispatch:
@@ -18,7 +22,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 */2 * * *"   # every 2 h; does nothing unless AUTO_RESUME == 'true'
+    - cron: "23 * * * *"
 
 concurrency:
   group: kaggle-runner
@@ -27,17 +31,25 @@ concurrency:
 jobs:
   run:
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run]') || contains(github.event.head_commit.message, '[run:'))) ||
-      (github.event_name == 'schedule' && vars.AUTO_RESUME == 'true')
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
+      (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run]') ||
+                                       contains(github.event.head_commit.message, '[run:')))
     runs-on: ubuntu-latest
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
       CONFIG: ${{ inputs.config || vars.RUN_CONFIG || 'configs/phase0_baseline.yaml' }}
       COMMIT_MSG: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install -q -r requirements-dev.txt
 
       - name: Config from commit message ([run:configs/x.yaml])
         if: github.event_name == 'push'
@@ -49,38 +61,49 @@ jobs:
           fi
           echo "using config: ${picked:-$CONFIG}"
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install
-        run: pip install -r requirements-dev.txt
-
       - name: Tests (mock LLM, no GPU)
+        if: github.event_name != 'schedule'
         run: python -m pytest -q
 
-      - name: Kernel id
-        run: echo "KERNEL=$(python tools/build_kernel.py --config "$CONFIG" --print-kernel-id)" >> "$GITHUB_ENV"
-
-      - name: Auto-resume check (schedule only)
-        if: github.event_name == 'schedule'
-        env:
-          HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
+      - name: Kernel state
         run: |
-          if [ "$(python tools/kaggle_guard.py "$KERNEL" --idle)" != "idle" ]; then
-            echo "kernel busy; nothing to do"; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
-          STATUS=$(python tools/remote_status.py --config "$CONFIG")
-          echo "remote status: $STATUS"
-          case "$STATUS" in PARTIAL*) ;; *) echo "SKIP=1" >> "$GITHUB_ENV";; esac
+          echo "KERNEL=$(python tools/build_kernel.py --config "$CONFIG" --print-kernel-id)" >> "$GITHUB_ENV"
+          KERNEL=$(python tools/build_kernel.py --config "$CONFIG" --print-kernel-id)
+          STATE=$(python tools/kaggle_guard.py "$KERNEL" --idle)
+          echo "STATE=$STATE" >> "$GITHUB_ENV"
+          echo "$KERNEL is $STATE"
 
-      - name: Refuse if already running or queued
-        if: env.SKIP != '1'
-        run: python tools/kaggle_guard.py "$KERNEL"
+      - name: Refuse a second writer
+        if: env.STATE == 'busy' && github.event_name != 'schedule'
+        run: |
+          echo "$KERNEL is running or queued; refusing to push a second writer."
+          exit 1
+
+      - name: Archive last Kaggle output into HF
+        if: env.STATE == 'idle'
+        run: python tools/sync_runs.py collect --config "$CONFIG" --kernel "$KERNEL"
+
+      - name: Resume needed? (schedule only)
+        if: github.event_name == 'schedule' && env.STATE == 'idle'
+        run: |
+          STATUS=$(python tools/sync_runs.py status --config "$CONFIG")
+          echo "remote status: $STATUS"
+          if [ "${{ vars.AUTO_RESUME }}" = "true" ] && [ "${STATUS%% *}" = "PARTIAL" ]; then
+            echo "GO=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Decide
+        if: env.STATE == 'idle' && github.event_name != 'schedule'
+        run: echo "GO=1" >> "$GITHUB_ENV"
+
+      - name: Pack finished episodes for resume
+        if: env.GO == '1'
+        run: python tools/sync_runs.py pull --config "$CONFIG" --dest build/seed
 
       - name: Build runner notebook
-        if: env.SKIP != '1'
-        run: python tools/build_kernel.py --config "$CONFIG" --out build/kernel
+        if: env.GO == '1'
+        run: python tools/build_kernel.py --config "$CONFIG" --out build/kernel --seed-dir build/seed
 
       - name: Push to Kaggle
-        if: env.SKIP != '1'
+        if: env.GO == '1'
         run: kaggle kernels push -p build/kernel --accelerator NvidiaTeslaT4

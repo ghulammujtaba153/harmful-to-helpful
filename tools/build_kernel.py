@@ -3,10 +3,13 @@
     python tools/build_kernel.py --config configs/phase0_baseline.yaml --out build/kernel
     kaggle kernels push -p build/kernel --accelerator NvidiaTeslaT4
 
-One kernel per Kaggle account (default slug `memp-runner`), reused by every run:
-  * the HF_TOKEN secret only has to be attached once, in the Kaggle editor;
-  * "refuse to push while running" then also means one writer per checkpoint.
-The notebook never contains a token: it reads HF_TOKEN from Kaggle secrets.
+One kernel per Kaggle account (default slug `memp-runner`), reused by every run, so
+"refuse to push while running" also means one writer per checkpoint.
+
+The notebook holds no token and never talks to Hugging Face: Kaggle gives no secrets
+to API-pushed versions. Earlier results are packed in (`--seed-dir`, from
+`tools/sync_runs.py pull`), and new results stay in /kaggle/working/runs for the
+GitHub Action to archive (`tools/sync_runs.py collect`).
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ PACKED = ["src", "configs", "requirements-kaggle.txt"]
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.2.0"
+RUNNER_VERSION = "0.3.0"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.
 TMP = "/tmp/memp"
@@ -43,9 +46,12 @@ def git_sha() -> str:
         return "unknown"
 
 
-def pack(sha: str) -> str:
+def pack(sha: str, seed_dir: Path | None = None) -> str:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        if seed_dir is not None and Path(seed_dir).exists():
+            for f in sorted(x for x in Path(seed_dir).rglob("*") if x.is_file()):
+                z.write(f, "seed/" + f.relative_to(seed_dir).as_posix())
         for item in PACKED:
             p = ROOT / item
             files = [p] if p.is_file() else sorted(x for x in p.rglob("*") if x.is_file())
@@ -73,26 +79,16 @@ def notebook(cfg: dict, config_rel: str, payload: str, sha: str) -> dict:
             "Built by `tools/build_kernel.py`; do not edit by hand."),
         _code(f'''
 import base64, io, os, zipfile
-for d in ("{TMP}/code", "{TMP}/hf_home", "{TMP}/pip_cache", "{WORK}/runs"):
+for d in ("{TMP}/code", "{TMP}/pip_cache", "{WORK}/runs"):
     os.makedirs(d, exist_ok=True)
-os.environ.update(HF_HOME="{TMP}/hf_home", PIP_CACHE_DIR="{TMP}/pip_cache", TMPDIR="/tmp")
+os.environ.update(PIP_CACHE_DIR="{TMP}/pip_cache", TMPDIR="/tmp")
 CODE = "{TMP}/code"
 PAYLOAD = "{payload}"
 zipfile.ZipFile(io.BytesIO(base64.b64decode(PAYLOAD))).extractall(CODE)
 os.chdir(CODE)
 print(open("GIT_SHA").read())
-'''),
-        _code('''
-import os
-try:
-    from kaggle_secrets import UserSecretsClient
-    os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
-except Exception as e:
-    raise SystemExit(
-        "HF_TOKEN secret is missing. In the Kaggle editor: Add-ons > Secrets > attach HF_TOKEN "
-        f"to this notebook, then run it again. ({e!r})"
-    )
-print("HF_TOKEN loaded")
+seed = f"seed/runs/{cfg['run_name']}/results.jsonl"
+print("resuming from", sum(1 for _ in open(seed)) if os.path.exists(seed) else 0, "finished episodes")
 '''),
         _code('''
 !pip install -q -r requirements-kaggle.txt
@@ -133,7 +129,8 @@ subprocess.run(["ollama", "pull", "{model["name"]}"], check=True, env=env)
 import os, subprocess, sys
 env = dict(os.environ, PYTHONPATH="src", PYTHONUNBUFFERED="1")
 rc = subprocess.run([sys.executable, "-m", "runner.main", "--config", "{config_rel}",
-                     "--runs-root", "{WORK}/runs"], env=env).returncode
+                     "--runs-root", "{WORK}/runs", "--checkpoint-backend", "bundle",
+                     "--seed-root", "seed"], env=env).returncode
 print(open("{WORK}/runs/{cfg["run_name"]}/STATUS.txt").read())
 subprocess.run(["du", "-sh", "{WORK}"])
 if rc != 0:
@@ -153,14 +150,14 @@ def kernel_id(cfg: dict) -> str:
     return f"{k.get('owner', DEFAULT_OWNER)}/{k.get('kernel_slug', DEFAULT_SLUG)}"
 
 
-def build(config: str, out: str) -> Path:
+def build(config: str, out: str, seed_dir: str | None = None) -> Path:
     config_path = (ROOT / config).resolve() if not Path(config).is_absolute() else Path(config)
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     config_rel = config_path.relative_to(ROOT).as_posix()
     sha = git_sha()
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    nb = notebook(cfg, config_rel, pack(sha), sha)
+    nb = notebook(cfg, config_rel, pack(sha, Path(seed_dir) if seed_dir else None), sha)
     (out_dir / "runner.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
     kid = kernel_id(cfg)
     meta = {
@@ -185,12 +182,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--out", default="build/kernel")
+    ap.add_argument("--seed-dir", default=None, help="folder from `sync_runs.py pull` (runs/<run>/results.jsonl)")
     ap.add_argument("--print-kernel-id", action="store_true")
     a = ap.parse_args(argv)
     if a.print_kernel_id:
         print(kernel_id(yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))))
         return 0
-    d = build(a.config, a.out)
+    d = build(a.config, a.out, a.seed_dir)
     print(f"built {d / 'runner.ipynb'} for {kernel_id(yaml.safe_load(Path(a.config).read_text(encoding='utf-8')))}")
     return 0
 

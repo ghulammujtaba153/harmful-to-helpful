@@ -1,5 +1,4 @@
-# Installed inside the Kaggle runner notebook.
+# Installed inside the Kaggle runner notebook (no huggingface_hub: GitHub does the uploads).
 alfworld==0.4.2
 pyyaml
-huggingface_hub
 requests

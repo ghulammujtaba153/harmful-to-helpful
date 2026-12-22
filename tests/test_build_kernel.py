@@ -24,7 +24,9 @@ def test_kernel_builds_and_unpacks(tmp_path):
     names = zipfile.ZipFile(io.BytesIO(base64.b64decode(payload))).namelist()
     assert "src/runner/main.py" in names and "configs/phase0_baseline.yaml" in names and "GIT_SHA" in names
     assert not any(".env" in n or "__pycache__" in n for n in names)
-    assert '"ollama", "pull"' in src and "agent.alfworld_data" in src and "HF_TOKEN" in src
+    assert '"ollama", "pull"' in src and "agent.alfworld_data" in src
+    assert "kaggle_secrets" not in src and "HF_TOKEN" not in src, "notebook must not need a token"
+    assert '"--checkpoint-backend", "bundle"' in src
     assert "install -y -qq zstd" in src and src.index("zstd") < src.index("ollama.com/install.sh")
     # big files stay out of /kaggle/working (the notebook output)
     assert 'ALFWORLD_DATA"] = "/tmp/' in src and 'OLLAMA_MODELS="/tmp/' in src and 'CODE = "/tmp/' in src
@@ -62,3 +64,14 @@ def test_guard_classify(out, rc, want):
 def test_guard_unknown_error_raises():
     with pytest.raises(RuntimeError):
         classify("401 Unauthorized", 1)
+
+
+def test_seed_results_are_packed(tmp_path):
+    seed = tmp_path / "seed" / "runs" / "phase0_smoke_5"
+    seed.mkdir(parents=True)
+    (seed / "results.jsonl").write_bytes(b'{"episode_id": "x"}\n')
+    out = build(str(ROOT / "configs" / "smoke_5.yaml"), str(tmp_path / "k"), str(tmp_path / "seed"))
+    nb = json.loads((out / "runner.ipynb").read_text())
+    payload = re.search(r'PAYLOAD = "([^"]+)"', "".join("".join(c["source"]) for c in nb["cells"])).group(1)
+    z = zipfile.ZipFile(io.BytesIO(base64.b64decode(payload)))
+    assert z.read("seed/runs/phase0_smoke_5/results.jsonl") == b'{"episode_id": "x"}\n'

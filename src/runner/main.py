@@ -124,15 +124,16 @@ def write_status(run_dir: Path, done: int, total: int) -> str:
 
 
 def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: float | None = None,
-        code_root: Path | None = None) -> str:
+        code_root: Path | None = None, checkpoint: dict | None = None) -> str:
+    """`checkpoint` overrides cfg["checkpoint"] (Kaggle uses {"backend": "bundle", ...})."""
     t_start = time.monotonic()
     budget_s = budget_s if budget_s is not None else cfg.get("time_budget_s", DEFAULT_BUDGET_S)
     run_name = cfg["run_name"]
     run_dir = Path(runs_root) / run_name
     code_root = code_root or Path(__file__).resolve().parents[2]
 
-    sync = CheckpointSync(make_backend(cfg["checkpoint"]), run_name, run_dir,
-                          interval_s=cfg["checkpoint"].get("upload_interval_s", 600))
+    ck = checkpoint or cfg["checkpoint"]
+    sync = CheckpointSync(make_backend(ck), run_name, run_dir, interval_s=ck.get("upload_interval_s", 600))
     sync.pull()
 
     results = ResultsLog(run_dir / "results.jsonl")
@@ -199,9 +200,16 @@ def main(argv=None) -> int:
     ap.add_argument("--runs-root", default="runs")
     ap.add_argument("--max-episodes", type=int, default=None)
     ap.add_argument("--budget-s", type=float, default=None)
+    ap.add_argument("--checkpoint-backend", choices=["hf", "local", "bundle"], default=None,
+                    help="override the config's backend (Kaggle notebook: bundle)")
+    ap.add_argument("--seed-root", default="seed", help="bundle backend: folder holding runs/<run_name>/")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    status = run(load_config(args.config), Path(args.runs_root), args.max_episodes, args.budget_s)
+    cfg = load_config(args.config)
+    ck = None
+    if args.checkpoint_backend:
+        ck = {**cfg["checkpoint"], "backend": args.checkpoint_backend, "seed_root": args.seed_root}
+    status = run(cfg, Path(args.runs_root), args.max_episodes, args.budget_s, checkpoint=ck)
     print(status)
     return 0
 
