@@ -26,6 +26,11 @@ PACKED = ["src", "configs", "requirements-kaggle.txt"]
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
+RUNNER_VERSION = "0.2.0"
+# Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
+# so only results, logs and STATUS.txt belong there.
+TMP = "/tmp/memp"
+WORK = "/kaggle/working"
 
 
 def git_sha() -> str:
@@ -64,11 +69,14 @@ def _md(src: str) -> dict:
 def notebook(cfg: dict, config_rel: str, payload: str, sha: str) -> dict:
     model = cfg["model"]
     cells = [
-        _md(f"# memp runner: `{cfg['run_name']}`\n\nconfig `{config_rel}`, git `{sha}`. "
+        _md(f"# memp runner v{RUNNER_VERSION}: `{cfg['run_name']}`\n\nconfig `{config_rel}`, git `{sha}`. "
             "Built by `tools/build_kernel.py`; do not edit by hand."),
         _code(f'''
 import base64, io, os, zipfile
-CODE = "/kaggle/working/code"
+for d in ("{TMP}/code", "{TMP}/hf_home", "{TMP}/pip_cache", "{WORK}/runs"):
+    os.makedirs(d, exist_ok=True)
+os.environ.update(HF_HOME="{TMP}/hf_home", PIP_CACHE_DIR="{TMP}/pip_cache", TMPDIR="/tmp")
+CODE = "{TMP}/code"
 PAYLOAD = "{payload}"
 zipfile.ZipFile(io.BytesIO(base64.b64decode(PAYLOAD))).extractall(CODE)
 os.chdir(CODE)
@@ -92,19 +100,25 @@ print("HF_TOKEN loaded")
 '''),
     ]
     if cfg["env"].get("type") == "alfworld":
-        cells.append(_code('''
-import os, subprocess
-os.environ["ALFWORLD_DATA"] = "/kaggle/working/alfworld_data"
-if not os.path.isdir(os.path.join(os.environ["ALFWORLD_DATA"], "json_2.1.1")):
-    subprocess.run(["alfworld-download"], check=True, env=os.environ)
+        cells.append(_code(f'''
+import os, subprocess, sys
+os.environ["ALFWORLD_DATA"] = "{TMP}/alfworld_data"
+# text-only data: skips the 178 MB MaskRCNN detector that alfworld-download also fetches
+subprocess.run([sys.executable, "-m", "agent.alfworld_data", "--data-dir", os.environ["ALFWORLD_DATA"]],
+               check=True, env=dict(os.environ, PYTHONPATH="src"))
 '''))
     if model.get("server") == "ollama":
         ctx = int(model.get("num_ctx", 16384))
         cells.append(_code(f'''
 import os, subprocess, time, requests
+# the Ollama installer needs zstd to unpack its archive
+subprocess.run("apt-get update -qq && apt-get install -y -qq zstd", shell=True, check=True)
 subprocess.run("curl -fsSL https://ollama.com/install.sh | sh", shell=True, check=True)
-env = dict(os.environ, OLLAMA_CONTEXT_LENGTH="{ctx}", OLLAMA_NUM_PARALLEL="1", OLLAMA_KEEP_ALIVE="24h")
-server = subprocess.Popen(["ollama", "serve"], env=env, stdout=open("/kaggle/working/ollama.log", "w"),
+os.makedirs("{TMP}/ollama_models", exist_ok=True)
+env = dict(os.environ, OLLAMA_CONTEXT_LENGTH="{ctx}", OLLAMA_NUM_PARALLEL="1", OLLAMA_KEEP_ALIVE="24h",
+           OLLAMA_MODELS="{TMP}/ollama_models")
+os.environ["OLLAMA_MODELS"] = env["OLLAMA_MODELS"]  # so `ollama pull` / `ollama show` see the same store
+server = subprocess.Popen(["ollama", "serve"], env=env, stdout=open("{WORK}/ollama.log", "w"),
                           stderr=subprocess.STDOUT)
 for _ in range(60):
     try:
@@ -112,15 +126,16 @@ for _ in range(60):
     except Exception:
         time.sleep(2)
 else:
-    raise SystemExit("ollama did not start; see /kaggle/working/ollama.log")
-subprocess.run(["ollama", "pull", "{model["name"]}"], check=True)
+    raise SystemExit("ollama did not start; see {WORK}/ollama.log")
+subprocess.run(["ollama", "pull", "{model["name"]}"], check=True, env=env)
 '''))
     cells.append(_code(f'''
 import os, subprocess, sys
 env = dict(os.environ, PYTHONPATH="src", PYTHONUNBUFFERED="1")
 rc = subprocess.run([sys.executable, "-m", "runner.main", "--config", "{config_rel}",
-                     "--runs-root", "/kaggle/working/runs"], env=env).returncode
-print(open("/kaggle/working/runs/{cfg["run_name"]}/STATUS.txt").read())
+                     "--runs-root", "{WORK}/runs"], env=env).returncode
+print(open("{WORK}/runs/{cfg["run_name"]}/STATUS.txt").read())
+subprocess.run(["du", "-sh", "{WORK}"])
 if rc != 0:
     raise SystemExit(f"runner exited with code {{rc}}")
 '''))

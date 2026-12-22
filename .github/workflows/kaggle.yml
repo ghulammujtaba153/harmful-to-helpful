@@ -2,8 +2,9 @@ name: Run on Kaggle
 
 # Starts an experiment on Kaggle (account: saminaakbar, kernel: memp-runner).
 #   * manual: Actions > Run on Kaggle > Run workflow, pick a config;
-#   * on push to main: only if the commit message contains [run]
-#     (so ordinary commits don't burn the ~30 GPU-h/week quota);
+#   * on push to main: only if the commit message contains [run] (default config)
+#     or [run:configs/<file>.yaml] (that config), so ordinary commits don't burn
+#     the ~30 GPU-h/week quota;
 #   * scheduled auto-resume: only if repo variable AUTO_RESUME == 'true'.
 # Secrets: KAGGLE_API_TOKEN (and KAGGLE_USERNAME if the CLI needs it), HF_API_TOKEN (auto-resume only).
 
@@ -27,15 +28,26 @@ jobs:
   run:
     if: >
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && contains(github.event.head_commit.message, '[run]')) ||
+      (github.event_name == 'push' && (contains(github.event.head_commit.message, '[run]') || contains(github.event.head_commit.message, '[run:'))) ||
       (github.event_name == 'schedule' && vars.AUTO_RESUME == 'true')
     runs-on: ubuntu-latest
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       CONFIG: ${{ inputs.config || vars.RUN_CONFIG || 'configs/phase0_baseline.yaml' }}
+      COMMIT_MSG: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Config from commit message ([run:configs/x.yaml])
+        if: github.event_name == 'push'
+        run: |
+          picked=$(printf '%s' "$COMMIT_MSG" | grep -oE '\[run:[A-Za-z0-9_./-]+\.ya?ml\]' | head -1 | sed -E 's/^\[run:(.*)\]$/\1/' || true)
+          if [ -n "$picked" ]; then
+            [ -f "$picked" ] || { echo "config $picked not found"; exit 1; }
+            echo "CONFIG=$picked" >> "$GITHUB_ENV"
+          fi
+          echo "using config: ${picked:-$CONFIG}"
 
       - uses: actions/setup-python@v5
         with:

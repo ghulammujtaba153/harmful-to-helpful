@@ -24,7 +24,10 @@ def test_kernel_builds_and_unpacks(tmp_path):
     names = zipfile.ZipFile(io.BytesIO(base64.b64decode(payload))).namelist()
     assert "src/runner/main.py" in names and "configs/phase0_baseline.yaml" in names and "GIT_SHA" in names
     assert not any(".env" in n or "__pycache__" in n for n in names)
-    assert '"ollama", "pull"' in src and "alfworld-download" in src and "HF_TOKEN" in src
+    assert '"ollama", "pull"' in src and "agent.alfworld_data" in src and "HF_TOKEN" in src
+    assert "install -y -qq zstd" in src and src.index("zstd") < src.index("ollama.com/install.sh")
+    # big files stay out of /kaggle/working (the notebook output)
+    assert 'ALFWORLD_DATA"] = "/tmp/' in src and 'OLLAMA_MODELS="/tmp/' in src and 'CODE = "/tmp/' in src
 
 
 def test_notebook_holds_no_secret(tmp_path):

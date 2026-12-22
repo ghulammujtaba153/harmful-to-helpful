@@ -129,6 +129,7 @@ class AlfWorldEnv:
     """One TextWorld env per game file, so any game can be played by id (needed for resume).
 
     UNTESTED LOCALLY: validate with the Kaggle smoke run before trusting it.
+    Data: `python -m agent.alfworld_data` (text-only subset of `alfworld-download`).
     """
 
     def __init__(self, max_steps: int = 50, data_dir: str | None = None):
@@ -136,16 +137,23 @@ class AlfWorldEnv:
         self.data_dir = data_dir or os.environ.get("ALFWORLD_DATA") or os.path.expanduser("~/.cache/alfworld")
         self._env = None
 
+    def _root(self) -> str:
+        """The tw-pddl zip may unpack as json_2.1.1/ or json_2.1.2/; use whichever has games."""
+        for name in ("json_2.1.1", "json_2.1.2"):
+            root = os.path.join(self.data_dir, name)
+            if glob.glob(os.path.join(root, "*", "*", "*", "game.tw-pddl")):
+                return root
+        raise FileNotFoundError(f"no ALFWorld game.tw-pddl files under {self.data_dir}; "
+                                "run `python -m agent.alfworld_data`")
+
     def _game_files(self, split: str) -> list[str]:
-        root = os.path.join(self.data_dir, "json_2.1.1", ALFWORLD_SPLITS[split])
-        files = sorted(glob.glob(os.path.join(root, "*", "*", "game.tw-pddl")))
+        files = sorted(glob.glob(os.path.join(self._root(), ALFWORLD_SPLITS[split], "*", "*", "game.tw-pddl")))
         if not files:
-            raise FileNotFoundError(f"no ALFWorld games under {root}; run `alfworld-download`")
+            raise FileNotFoundError(f"no ALFWorld games for split {split!r} under {self._root()}")
         return files
 
     def _game_id(self, path: str) -> str:
-        rel = os.path.relpath(os.path.dirname(path), os.path.join(self.data_dir, "json_2.1.1"))
-        return rel.replace(os.sep, "/")
+        return os.path.relpath(os.path.dirname(path), self._root()).replace(os.sep, "/")
 
     def list_games(self, split: str, n: int | None = None, stratify: bool = True, offset: int = 0):
         by_type = defaultdict(list)
@@ -165,7 +173,7 @@ class AlfWorldEnv:
 
         if self._env is not None:
             self._env.close()
-        path = os.path.join(self.data_dir, "json_2.1.1", game_id, "game.tw-pddl")
+        path = os.path.join(self._root(), game_id, "game.tw-pddl")
         infos = textworld.EnvInfos(won=True, admissible_commands=True, extras=["gamefile"])
         env_id = textworld.gym.register_game(
             path, infos, max_episode_steps=self.max_steps, wrappers=[AlfredDemangler(), AlfredInfos]
