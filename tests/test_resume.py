@@ -86,3 +86,35 @@ def test_plan_pairs_conditions_and_is_stratified():
     assert games[0] == games[1], "conditions of one game are adjacent"
     types = {g.split("/")[1].rsplit("-", 1)[0] for g in games}
     assert len(types) == 6, "first 6 games cover all 6 task types"
+
+
+def test_two_workers_match_one_worker(tmp_path, llm):
+    """Parallel workers (one per GPU on Kaggle) give the same episodes as one worker, incl. resume."""
+    ref = tmp_path / "ref"
+    run(make_cfg(llm.base_url, ref, "par"), tmp_path / "l_ref")
+    remote = tmp_path / "remote"
+    cfg = make_cfg(llm.base_url, remote, "par")
+    cfg["model"]["base_urls"] = [llm.base_url, llm.base_url]
+    assert run(copy.deepcopy(cfg), tmp_path / "l1", max_episodes=9) == "PARTIAL 9/20"
+    assert run(copy.deepcopy(cfg), tmp_path / "l2") == "COMPLETE 20/20"
+    got, want = read_results(remote, "par"), read_results(ref, "par")
+    assert len(got) == 20 and stable(got) == stable(want)
+
+
+def test_worker_crash_stops_the_run(tmp_path, llm, monkeypatch):
+    cfg = make_cfg(llm.base_url, tmp_path / "remote", "crash")
+    cfg["model"]["base_urls"] = [llm.base_url, llm.base_url]
+    import runner.main as rm
+    real = rm.make_env
+    calls = {"n": 0}
+
+    def flaky(c):
+        calls["n"] += 1
+        if calls["n"] == 3:  # 1 = plan, 2/3 = workers
+            raise OSError("env failed to start")
+        return real(c)
+
+    monkeypatch.setattr(rm, "make_env", flaky)
+    with pytest.raises(RuntimeError, match="run aborted"):
+        run(cfg, tmp_path / "l")
+    assert (tmp_path / "remote" / "runs" / "crash" / "STATUS.txt").read_text().startswith("PARTIAL")

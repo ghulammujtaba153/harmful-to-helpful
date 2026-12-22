@@ -4,6 +4,9 @@ model:
   name: qwen2.5:14b
   server: ollama
   base_url: http://127.0.0.1:11434/v1
+  base_urls:            # one Ollama server per T4, one episode on each at a time
+    - http://127.0.0.1:11434/v1
+    - http://127.0.0.1:11435/v1
   temperature: 1.0
   top_p: 1.0
   max_tokens: 256

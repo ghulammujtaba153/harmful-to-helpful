@@ -29,7 +29,7 @@ PACKED = ["src", "configs", "requirements-kaggle.txt"]
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.3.0"
+RUNNER_VERSION = "0.4.0"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.
 TMP = "/tmp/memp"
@@ -105,25 +105,36 @@ subprocess.run([sys.executable, "-m", "agent.alfworld_data", "--data-dir", os.en
 '''))
     if model.get("server") == "ollama":
         ctx = int(model.get("num_ctx", 16384))
+        urls = model.get("base_urls") or [model["base_url"]]
+        hosts = [u.split("//", 1)[1].split("/", 1)[0] for u in urls]  # e.g. 127.0.0.1:11435
         cells.append(_code(f'''
 import os, subprocess, time, requests
 # the Ollama installer needs zstd to unpack its archive
 subprocess.run("apt-get update -qq && apt-get install -y -qq zstd", shell=True, check=True)
 subprocess.run("curl -fsSL https://ollama.com/install.sh | sh", shell=True, check=True)
 os.makedirs("{TMP}/ollama_models", exist_ok=True)
-env = dict(os.environ, OLLAMA_CONTEXT_LENGTH="{ctx}", OLLAMA_NUM_PARALLEL="1", OLLAMA_KEEP_ALIVE="24h",
-           OLLAMA_MODELS="{TMP}/ollama_models")
-os.environ["OLLAMA_MODELS"] = env["OLLAMA_MODELS"]  # so `ollama pull` / `ollama show` see the same store
-server = subprocess.Popen(["ollama", "serve"], env=env, stdout=open("{WORK}/ollama.log", "w"),
-                          stderr=subprocess.STDOUT)
-for _ in range(60):
-    try:
-        requests.get("http://127.0.0.1:11434/api/version", timeout=2); break
-    except Exception:
-        time.sleep(2)
-else:
-    raise SystemExit("ollama did not start; see {WORK}/ollama.log")
-subprocess.run(["ollama", "pull", "{model["name"]}"], check=True, env=env)
+os.environ["OLLAMA_MODELS"] = "{TMP}/ollama_models"  # one model store shared by every server
+HOSTS = {hosts!r}  # one Ollama server per GPU
+servers = []
+for gpu, host in enumerate(HOSTS):
+    env = dict(os.environ, OLLAMA_HOST=host, CUDA_VISIBLE_DEVICES=str(gpu), OLLAMA_CONTEXT_LENGTH="{ctx}",
+               OLLAMA_NUM_PARALLEL="1", OLLAMA_KEEP_ALIVE="24h")
+    servers.append(subprocess.Popen(["ollama", "serve"], env=env, stdout=open(f"{WORK}/ollama_gpu{{gpu}}.log", "w"),
+                                    stderr=subprocess.STDOUT))
+for host in HOSTS:
+    for _ in range(60):
+        try:
+            requests.get(f"http://{{host}}/api/version", timeout=2); break
+        except Exception:
+            time.sleep(2)
+    else:
+        raise SystemExit(f"ollama on {{host}} did not start; see {WORK}/ollama_gpu*.log")
+subprocess.run(["ollama", "pull", "{model["name"]}"], check=True, env=dict(os.environ, OLLAMA_HOST=HOSTS[0]))
+# load the model on every GPU now, so the first episodes don't pay for it
+for host in HOSTS:
+    requests.post(f"http://{{host}}/api/generate", json={{"model": "{model["name"]}", "prompt": "hi",
+                  "options": {{"num_predict": 1}}}}, timeout=600).raise_for_status()
+subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv"])
 '''))
     cells.append(_code(f'''
 import os, subprocess, sys

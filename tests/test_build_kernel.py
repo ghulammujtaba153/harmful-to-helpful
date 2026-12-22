@@ -29,7 +29,9 @@ def test_kernel_builds_and_unpacks(tmp_path):
     assert '"--checkpoint-backend", "bundle"' in src
     assert "install -y -qq zstd" in src and src.index("zstd") < src.index("ollama.com/install.sh")
     # big files stay out of /kaggle/working (the notebook output)
-    assert 'ALFWORLD_DATA"] = "/tmp/' in src and 'OLLAMA_MODELS="/tmp/' in src and 'CODE = "/tmp/' in src
+    assert 'ALFWORLD_DATA"] = "/tmp/' in src and 'OLLAMA_MODELS"] = "/tmp/' in src and 'CODE = "/tmp/' in src
+    # one Ollama server per T4
+    assert "HOSTS = ['127.0.0.1:11434', '127.0.0.1:11435']" in src and "CUDA_VISIBLE_DEVICES=str(gpu)" in src
 
 
 def test_notebook_holds_no_secret(tmp_path):
