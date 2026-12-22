@@ -54,8 +54,10 @@ class MockEnv:
     OBJECTS = ["apple", "mug", "book", "knife", "plate", "towel"]
     RECEPS = ["countertop", "shelf", "drawer", "fridge", "sinkbasin", "desk"]
 
-    def __init__(self, n_games: int = 24, max_steps: int = 50):
+    def __init__(self, n_games: int = 24, max_steps: int = 50, fail_reset: bool = False,
+                 die_on_reset: bool = False):
         self.n_games, self.max_steps = n_games, max_steps
+        self.fail_reset, self.die_on_reset = fail_reset, die_on_reset  # test hooks
         self._game: str | None = None
 
     def list_games(self, split: str, n: int | None = None, stratify: bool = True, offset: int = 0):
@@ -71,6 +73,10 @@ class MockEnv:
         return int(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest(), 16)
 
     def reset(self, game_id: str) -> Observation:
+        if self.die_on_reset:
+            os._exit(3)  # simulate a worker process crashing hard
+        if self.fail_reset:
+            raise RuntimeError("mock reset failure")
         self._game, self._steps, self._holding, self._at = game_id, 0, False, None
         h = self._h(game_id)
         self._obj = f"{self.OBJECTS[h % 6]} 1"
@@ -215,7 +221,8 @@ def _one_list(x):
 def make_env(cfg: dict):
     kind = cfg.get("type", "alfworld")
     if kind == "mock":
-        return MockEnv(n_games=cfg.get("n_games", 24), max_steps=cfg.get("max_steps", 50))
+        return MockEnv(n_games=cfg.get("n_games", 24), max_steps=cfg.get("max_steps", 50),
+                       fail_reset=cfg.get("fail_reset", False), die_on_reset=cfg.get("die_on_reset", False))
     if kind == "alfworld":
         return AlfWorldEnv(max_steps=cfg.get("max_steps", 50), data_dir=cfg.get("data_dir"))
     raise ValueError(f"unknown env type {kind!r}")

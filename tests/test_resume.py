@@ -101,20 +101,12 @@ def test_two_workers_match_one_worker(tmp_path, llm):
     assert len(got) == 20 and stable(got) == stable(want)
 
 
-def test_worker_crash_stops_the_run(tmp_path, llm, monkeypatch):
+@pytest.mark.parametrize("hook", ["fail_reset", "die_on_reset"])
+def test_parallel_failures_stop_the_run(tmp_path, llm, hook):
+    """Repeated episode errors, or a worker process dying, stop the run with a PARTIAL status."""
     cfg = make_cfg(llm.base_url, tmp_path / "remote", "crash")
     cfg["model"]["base_urls"] = [llm.base_url, llm.base_url]
-    import runner.main as rm
-    real = rm.make_env
-    calls = {"n": 0}
-
-    def flaky(c):
-        calls["n"] += 1
-        if calls["n"] == 3:  # 1 = plan, 2/3 = workers
-            raise OSError("env failed to start")
-        return real(c)
-
-    monkeypatch.setattr(rm, "make_env", flaky)
+    cfg["env"][hook] = True
     with pytest.raises(RuntimeError, match="run aborted"):
         run(cfg, tmp_path / "l")
-    assert (tmp_path / "remote" / "runs" / "crash" / "STATUS.txt").read_text().startswith("PARTIAL")
+    assert (tmp_path / "remote" / "runs" / "crash" / "STATUS.txt").read_text().startswith("PARTIAL 0/20")

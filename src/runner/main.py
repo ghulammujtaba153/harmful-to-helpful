@@ -15,9 +15,12 @@ import logging
 import os
 import platform
 import subprocess
+import multiprocessing as mp
+import queue
 import sys
-import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -118,6 +121,30 @@ def collect_meta(cfg: dict, sha: str) -> dict:
     return meta
 
 
+_W: dict = {}  # per-process worker state: env, LLM client, conditions
+
+
+def _init_worker(url_queue, env_cfg: dict, model_cfg: dict, condition_names: list[str]) -> None:
+    """Runs once in each worker: take one LLM server URL and build this worker's own env."""
+    url = url_queue.get()
+    _W.update(
+        url=url,
+        env=make_env(env_cfg),
+        max_steps=env_cfg.get("max_steps", 50),
+        llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
+                      top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
+                      stop=model_cfg.get("stop", ["\nObservation:"])),
+        conditions={c: make_condition(c) for c in condition_names},
+    )
+
+
+def _play(ep: dict) -> dict:
+    out = run_episode(_W["env"], ep["game"], _W["llm"], max_steps=_W["max_steps"],
+                      seed=episode_seed(ep["seed"], ep["episode_id"]), condition=_W["conditions"][ep["condition"]])
+    out["worker"] = _W["url"]
+    return out
+
+
 def write_status(run_dir: Path, done: int, total: int) -> str:
     status = f"COMPLETE {done}/{total}" if done >= total else f"PARTIAL {done}/{total}"
     (run_dir / "STATUS.txt").write_text(status + "\n")
@@ -147,79 +174,95 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
     (meta_dir / f"session_{stamp}.json").write_text(json.dumps(collect_meta(cfg, sha), indent=2, default=str))
 
     m = cfg["model"]
-    # one worker per LLM server (on Kaggle: one Ollama per T4); each has its own env
+    # one worker per LLM server (on Kaggle: one Ollama per T4). With more than one, each
+    # worker is a separate process: TextWorld is not thread-safe. The parent hands out
+    # episodes and does all the writing, so the bookkeeping stays single-threaded.
     urls = m.get("base_urls") or [m["base_url"]]
-    conditions = {c: make_condition(c) for c in cfg["conditions"]}
 
     plan = build_plan(cfg, make_env(cfg["env"]))
-    done = results.done_ids()
+    plan_ids = {p["episode_id"] for p in plan}
+    done = results.done_ids() & plan_ids
     todo = iter([p for p in plan if p["episode_id"] not in done])
-    log.info("%s: %d planned, %d done, %d to run, %d worker(s)", run_name, len(plan), len(done & {
-        p["episode_id"] for p in plan}), len(plan) - len(done & {p["episode_id"] for p in plan}), len(urls))
+    log.info("%s: %d planned, %d done, %d to run, %d worker(s)", run_name, len(plan), len(done),
+             len(plan) - len(done), len(urls))
 
-    lock = threading.Lock()
     st = {"started": 0, "ran": 0, "consecutive_errors": 0, "abort": None}
     status = None
 
     def next_episode():
-        with lock:
-            if st["abort"] is not None:
-                return None
-            if max_episodes is not None and st["started"] >= max_episodes:
-                return None
-            if time.monotonic() - t_start > budget_s:
-                log.warning("time budget reached; stopping cleanly")
-                return None
-            ep = next(todo, None)
-            if ep is not None:
-                st["started"] += 1
-            return ep
+        if st["abort"] is not None:
+            return None
+        if max_episodes is not None and st["started"] >= max_episodes:
+            return None
+        if time.monotonic() - t_start > budget_s:
+            log.warning("time budget reached; stopping cleanly")
+            return None
+        ep = next(todo, None)
+        if ep is not None:
+            st["started"] += 1
+        return ep
 
-    def worker(url: str) -> None:
-        env = make_env(cfg["env"])
-        llm = LLMClient(url, m["name"], temperature=m.get("temperature", 1.0),
-                        top_p=m.get("top_p", 1.0), max_tokens=m.get("max_tokens", 256),
-                        stop=m.get("stop", ["\nObservation:"]))
-        while (ep := next_episode()) is not None:
-            eid = ep["episode_id"]
-            try:
-                out = run_episode(env, ep["game"], llm, max_steps=cfg["env"].get("max_steps", 50),
-                                  seed=episode_seed(ep["seed"], eid), condition=conditions[ep["condition"]])
-            except Exception as e:  # noqa: BLE001 - logged, retried on the next session
-                with lock:
-                    st["consecutive_errors"] += 1
-                    errors.append({**ep, "error": repr(e), "worker": url,
-                                   "utc": datetime.now(timezone.utc).isoformat()})
-                    log.exception("episode %s failed (%d in a row)", eid, st["consecutive_errors"])
-                    if st["consecutive_errors"] >= MAX_CONSECUTIVE_ERRORS:
-                        st["abort"] = e
-                continue
-            transcript = out.pop("transcript")
-            rec = {**ep, **out, "model": m["name"], "git_sha": sha, "prompt_hash": PROMPT_HASH,
-                   "finished_utc": datetime.now(timezone.utc).isoformat()}
-            with lock:
-                st["consecutive_errors"] = 0
-                traj.append({"episode_id": eid, "transcript": transcript})
-                results.append(rec)
-                st["ran"] += 1
-                log.info("[%d new] %s success=%s steps=%d invalid=%d", st["ran"], eid,
-                         rec["success"], rec["steps"], rec["invalid_actions"])
-                sync.maybe_push()
+    def on_error(ep: dict, e: BaseException) -> None:
+        st["consecutive_errors"] += 1
+        errors.append({**ep, "error": repr(e), "utc": datetime.now(timezone.utc).isoformat()})
+        log.error("episode %s failed (%d in a row): %r", ep["episode_id"], st["consecutive_errors"], e)
+        if st["consecutive_errors"] >= MAX_CONSECUTIVE_ERRORS:
+            st["abort"] = e
 
+    def on_done(ep: dict, out: dict) -> None:
+        st["consecutive_errors"] = 0
+        transcript = out.pop("transcript")
+        rec = {**ep, **out, "model": m["name"], "git_sha": sha, "prompt_hash": PROMPT_HASH,
+               "finished_utc": datetime.now(timezone.utc).isoformat()}
+        traj.append({"episode_id": ep["episode_id"], "transcript": transcript})
+        results.append(rec)
+        st["ran"] += 1
+        log.info("[%d new] %s success=%s steps=%d invalid=%d worker=%s", st["ran"], ep["episode_id"],
+                 rec["success"], rec["steps"], rec["invalid_actions"], rec.get("worker"))
+        sync.maybe_push()
+
+    init_args = (cfg["env"], m, list(cfg["conditions"]))
     try:
-        def guarded(url: str) -> None:
-            try:
-                worker(url)
-            except BaseException as e:  # noqa: BLE001 - a dead worker must stop the run, not vanish
-                log.exception("worker for %s crashed", url)
-                with lock:
-                    st["abort"] = e
+        if len(urls) == 1:
+            q = queue.Queue()
+            q.put(urls[0])
+            _init_worker(q, *init_args)
+            while (ep := next_episode()) is not None:
+                try:
+                    out = _play(ep)
+                except Exception as e:  # noqa: BLE001 - logged, retried on the next session
+                    on_error(ep, e)
+                    continue
+                on_done(ep, out)
+        else:
+            ctx = mp.get_context("spawn")
+            url_q = ctx.Queue()
+            for u in urls:
+                url_q.put(u)
+            with ProcessPoolExecutor(len(urls), mp_context=ctx, initializer=_init_worker,
+                                     initargs=(url_q, *init_args)) as pool:
+                inflight: dict = {}
 
-        threads = [threading.Thread(target=guarded, args=(u,), name=f"worker{i}") for i, u in enumerate(urls)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
+                def fill() -> None:
+                    while len(inflight) < len(urls) and (ep := next_episode()) is not None:
+                        inflight[pool.submit(_play, ep)] = ep
+
+                fill()
+                while inflight:
+                    finished_now, _ = wait(inflight, return_when=FIRST_COMPLETED)
+                    for f in finished_now:
+                        ep = inflight.pop(f)
+                        try:
+                            out = f.result()
+                        except BrokenProcessPool as e:  # a worker process died: stop the run
+                            log.error("worker process died: %r", e)
+                            st["abort"] = e
+                        except Exception as e:  # noqa: BLE001
+                            on_error(ep, e)
+                        else:
+                            on_done(ep, out)
+                    if st["abort"] is None:
+                        fill()
         if st["abort"] is not None:
             raise RuntimeError("run aborted: worker crash or too many consecutive episode errors") from st["abort"]
     finally:
