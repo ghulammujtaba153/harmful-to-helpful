@@ -15,3 +15,7 @@ __pycache__/
 build/
 runs/*/
 !runs/REGISTRY.md
+
+# literature full texts (copyrighted; not redistributed)
+lit/cache/fulltext/
+lit/cache/evidence/

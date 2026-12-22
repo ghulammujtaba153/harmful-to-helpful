@@ -5,3 +5,4 @@ python-dotenv
 huggingface_hub
 kaggle
 requests
+pypdf

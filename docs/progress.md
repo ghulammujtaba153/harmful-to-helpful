@@ -33,3 +33,12 @@
 - Gap vs pilot (72.5/67.5%, eval splits, 40 games): different games, prompt has no few-shot examples, 20 games only. Plausible, not a concern for pipeline validity.
 - Phase 0 deliverables: pipeline + resume test ✅, fresh baseline check ✅. Next: Phase 1 literature review.
 - GPU-hours this week: ~0.9.
+
+## 2026-12-22 (late) — Phase 1 literature review → Decision Gate 1
+- Tools: `tools/lit_arxiv.py` (arXiv API search/verify), `tools/lit_fulltext.py` (full text + evidence), `tools/lit_build.py` (papers.csv, screened.csv, gap_matrix.md, refs.bib from `lit/judgements.yaml`).
+- 14 logged searches (`lit/search_log.md`); 498 records screened; 49 included and checked against arXiv / ACL Anthology / NeurIPS pages. Seed list fix: 2602.01869 is "Skill-Pro", not "ProcMEM".
+- Key finding: MATE (2609.35808) uses our exact setup (MemP ALFWorld, Qwen2.5-14B, legacy action syntax). Under it, raw memory gives 20.1% vs 72.4% with no memory, and exact action normalization gives 82.1%. Our pilot "repair alone did not help" conflicts with this and must be re-measured.
+- Gap matrix: no paper jointly analyses interface drift × state mismatch; controlled graded drift exists only for web, software and knowledge bases, not embodied tasks. Intervention selection is crowded (VERGE-Mem, T²-Cache, SkillAlign, coverage-calibrated).
+- Recommendation at Gate 1: main = G-C+G-A (graded embodied drift suite × state mismatch × intervention); secondary = G-E (applicability score). Awaiting the human's choice.
+- Deviations: only 1 paper read in full (MATE), 38 as sections, 10 abstract only (plan asks ≥30 full); ACL Anthology/OpenReview/journals/Semantic Scholar citation chasing not yet done. To finish before Phase 3.
+- GPU-hours this week: ~0.9 (none used in this session).

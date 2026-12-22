@@ -1,0 +1,517 @@
+# Hand judgements for included papers (Phase 1, 2026-12-22).
+# Metadata (title, authors, year, url) is NOT written here: tools/lit_build.py takes it
+# from the arXiv API cache or the `meta` block (non-arXiv papers, copied from the
+# publisher page). Evidence counts (benchmarks/models/stat terms) come from the full
+# text via tools/lit_fulltext.py.
+#
+# read: full = whole paper read; sections = abstract + method skim + experiments setup
+#       + conclusion + limitations + targeted searches; abstract = abstract only.
+# gap flags (Y yes / P partly / N no / ? not checked), in gap-matrix column order:
+#   drift  state  joint  ctrl  select  abstain  cost  emb2  models  stats
+# memory_type, failure (harm/drift/mismatch/consolidation/none), mitigation
+# (repair/ground/verify/gate/abstract/none), extra_llm (Y/N/?)
+
+- id: "2609.35808"
+  short: MATE
+  read: full
+  memory_type: trajectory
+  failure: harm, drift, mismatch
+  mitigation: repair, abstract
+  extra_llm: N
+  gaps: [Y, P, P, N, N, N, Y, Y, Y, P]
+  closest: G-A, G-D (repair of legacy action syntax on ALFWorld under the MemP protocol)
+  key: >-
+    Qwen2.5-14B ALFWorld (134 tasks, MemP protocol): no memory 72.4, raw full trajectories 20.1,
+    MemP-proceduralization 20.9, MATE 81.3 SR; action normalization alone 82.1; removing
+    normalization drops MATE to 51.5. 72B: 87.3 / 69.4 / 93.3. Exact McNemar + Holm.
+  limitation: >-
+    One real legacy-to-current action map, exact rules only ("never infers unseen action
+    semantics"); temperature 0, seed 0, single run; task profile supplied by hand; no graded or
+    unknown drift; state mismatch left to the executor.
+
+- id: effectmem
+  short: EffectMem
+  read: sections
+  meta: {title: "EffectMem: Effectiveness-Driven Memory Reuse for Long-Horizon LLM Agents",
+         authors: [Jingjing Yin, Lingbo Wang, Dongyan Cao, Yu Hong], year: 2026,
+         venue: "Findings of EMNLP 2026, pp. 18175-18195",
+         url: "https://aclanthology.org/2026.findings-emnlp.859/"}
+  memory_type: executable contract
+  failure: mismatch, harm
+  mitigation: verify, gate
+  extra_llm: Y
+  gaps: [N, Y, N, N, P, P, "?", Y, Y, "?"]
+  closest: G-A state side (applicability verification against current state), G-B (validity-gated routing)
+  key: Positive executable contracts + negative guards; applicability check and postcondition verification; ALFWorld, ScienceWorld, WebShop across backends.
+  limitation: LLM-based contract construction and verification adds cost and judgement errors; needs diverse trajectories.
+
+- id: "2605.10990"
+  short: SkillGuard
+  read: sections
+  memory_type: skill library
+  failure: drift
+  mitigation: repair, verify
+  extra_llm: Y
+  gaps: [Y, N, N, P, N, N, "?", N, Y, P]
+  closest: "G-A drift side, G-C (DriftBench: 8 synthetic drift types + 107 natural drifts)"
+  key: Zero false alarms over 599 no-drift/hard-negative cases vs 40% FPR for contract-free probes; localized repair 78% vs 10% one-round.
+  limitation: Software/tooling skills, not embodied; contracts only cover extracted assumptions; mechanism-level rewrites unsolved.
+
+- id: "2606.08049"
+  short: SKILL.nb
+  read: sections
+  memory_type: workflow notebook
+  failure: drift
+  mitigation: gate, repair, verify
+  extra_llm: Y
+  gaps: [Y, N, N, P, P, P, Y, N, "?", P]
+  closest: G-A drift side (real GitLab version drift), G-B (promote/demote/retire per step)
+  key: Improves single-round performance, repeated-use reliability, repair recovery and robustness to stale state on WebArena-Verified, Mind2Web and GitLab version drift.
+  limitation: States it reports no multiple order seeds; cost proxy counts tokens only; depends on gate quality.
+
+- id: "2612.11614"
+  short: WebArena-Drift / MemoryRepair
+  read: sections
+  memory_type: trajectory, workflow
+  failure: drift
+  mitigation: repair
+  extra_llm: Y
+  gaps: [Y, P, P, P, N, N, "?", N, "?", P]
+  closest: G-C (controlled UI-rename and workflow drift with hand-curated rules), G-A drift side
+  key: Controlled diagnostic benchmark preserving feasibility; pre-drift memory becomes stale and loses utility; MemoryRepair reduces stale rate and raises utility. McNemar and bootstrap CIs.
+  limitation: Web only; drift rules hand-curated per site; no graded severity found in the text.
+
+- id: "2611.22525"
+  short: Skills go stale
+  read: sections
+  memory_type: skill state
+  failure: drift, mismatch
+  mitigation: repair, verify
+  extra_llm: Y
+  gaps: [Y, Y, N, P, P, P, Y, Y, P, "?"]
+  closest: "G-A (renamed endpoints AND moved objects, but one change at a time), G-D (cost: maintenance pays back after 21-42 uses)"
+  key: Previously beneficial skills can lose >10 pp or cost ~40% more than no skill after a change; selective maintenance +67 pp on tax forms, -37% ScienceWorld steps.
+  limitation: Authors state one change per transition, two models from one family; deployed environments change several things at once.
+
+- id: "2604.27003"
+  short: CL moves to memory
+  read: sections
+  memory_type: trajectory, abstract procedure
+  failure: harm
+  mitigation: abstract
+  extra_llm: Y
+  gaps: [N, P, N, N, N, N, N, Y, "?", P]
+  closest: G-E (abstraction and granularity decide help vs mislead; negative transfer)
+  key: Abstraction shapes whether retrieved experience helps or misleads; old and new memories compete through retrieval (ALFWorld, BabyAI).
+  limitation: One task pair per environment, one sparse retriever, two runs per condition.
+
+- id: "2612.27839"
+  short: VERGE-Mem
+  read: sections
+  memory_type: failure memory
+  failure: harm
+  mitigation: gate, verify
+  extra_llm: Y
+  gaps: [N, P, N, N, Y, Y, Y, Y, "?", P]
+  closest: G-B (learned gate decides whether to probe and whether to revise), G-D (budget at matched success)
+  key: +4.6 pp average over four benchmarks; removing probes costs 11.2 pp on ALFWorld; stability over 10 seeds.
+  limitation: Needs reproducible source failures; one read-only probe per checkpoint; aggregate gains may hide recovery/regression patterns.
+
+- id: "2612.24730"
+  short: T2-Cache
+  read: sections
+  memory_type: procedural card
+  failure: harm
+  mitigation: gate
+  extra_llm: N
+  gaps: [N, N, N, N, P, Y, Y, N, Y, Y]
+  closest: G-B (insert at most one safe procedure or abstain, from paired with/without rollouts)
+  key: Two-head gain/risk selector trained on 90,000 matched rollouts; improves Macro EM on all 12 search agents; seeds 17/29/41.
+  limitation: Per-checkpoint offline fitting; QA search only; one card at most.
+
+- id: "2604.27283"
+  short: RSCB-MC
+  read: sections
+  memory_type: issue memory
+  failure: harm
+  mitigation: gate
+  extra_llm: N
+  gaps: [N, P, N, N, Y, Y, "?", N, N, P]
+  closest: G-B (contextual bandit chooses no memory / inject top resolution / other actions)
+  key: Risk-sensitive bandit penalising false-positive injection; offline replay over two deterministic seeds.
+  limitation: Smoke-scale artefact, coding agents only.
+
+- id: "2610.31446"
+  short: Action-conditioned verification
+  read: sections
+  memory_type: long-lived memory premises
+  failure: drift, harm
+  mitigation: verify, gate
+  extra_llm: Y
+  gaps: [P, P, N, N, P, Y, Y, N, Y, Y]
+  closest: G-B/G-D (value-of-information decides verify / proceed / abstain per action)
+  key: Verification is worth paying for only when it can change the next action; ToolSandbox 3 observation seeds; AppWorld.
+  limitation: Premise extraction recall bounds the pipeline; binary verifier model.
+
+- id: "2608.22339"
+  short: BASM
+  read: sections
+  memory_type: skill memory
+  failure: harm, mismatch
+  mitigation: gate, ground
+  extra_llm: "?"
+  gaps: [N, P, N, N, N, P, "?", N, Y, N]
+  closest: G-E (explicit applicability boundaries per skill)
+  key: Boundary fields (applicability, risk, avoidance, recovery) beat success-distilled skill memory on BFCL, AppWorld, AgentDojo, 8B-397B.
+  limitation: Tool-use only.
+
+- id: "2612.16400"
+  short: B-Mem
+  read: sections
+  memory_type: skill
+  failure: mismatch
+  mitigation: ground
+  extra_llm: Y
+  gaps: [N, Y, N, N, P, P, "?", Y, "?", "?"]
+  closest: G-A state side, G-E (belief state used to judge applicability and utility, then adapt the skill)
+  key: Belief-grounded applicability and adaptation of retrieved skills; ALFWorld, WebShop, a CLI agent; also used as RL foundation.
+  limitation: Text-only environments.
+
+- id: "2607.28272"
+  short: MemHarness
+  read: sections
+  memory_type: trajectory
+  failure: mismatch
+  mitigation: ground
+  extra_llm: Y
+  gaps: [N, Y, N, N, N, P, "?", Y, "?", "?"]
+  closest: G-A state side (GRPO-trained policy rewrites experience into state-specific guidance)
+  key: 7B model outperforms closed-source models and RL baselines on ALFWorld and WebShop, especially out of distribution.
+  limitation: Requires RL training (not training-free).
+
+- id: "2609.07255"
+  short: SkillAlign
+  read: sections
+  memory_type: skill
+  failure: harm
+  mitigation: gate, abstract
+  extra_llm: N
+  gaps: [N, N, N, N, Y, "?", "?", P, "?", P]
+  closest: G-B (per-task choice of exposure interface; oracle headroom; learned SFT/DPO policy)
+  key: Oracle labels diverse, no single exposure form universally best; learned policies only partly recover the oracle (ALFWorld replay).
+  limitation: Small set of hand-designed interfaces; simple exposure policy; chooses representation, not repair/ground/abstain.
+
+- id: neurips26-coverage
+  short: Coverage-calibrated transfer
+  read: abstract
+  meta: {title: "When Does Agent Memory Transfer? Coverage-Calibrated Evaluation of Memory Interventions",
+         authors: [not listed on page], year: 2026, venue: NeurIPS 2026,
+         url: "https://neurips.cc/virtual/2026/165606"}
+  memory_type: trajectory
+  failure: harm
+  mitigation: gate
+  extra_llm: "?"
+  gaps: [N, P, N, N, P, Y, "?", P, "?", "?"]
+  closest: G-B (use / no memory / decline, licensed by coverage of per-pair transfer gain)
+  key: Transfer follows tool-call structure, not surface similarity; sign of transfer sometimes unidentifiable; long-horizon environment showed no harmful class.
+  limitation: Full text not available to us; only the conference abstract was checked.
+
+- id: "2605.12978"
+  short: Faulty when updated
+  read: sections
+  memory_type: consolidated textual memory
+  failure: consolidation, harm
+  mitigation: none
+  extra_llm: Y
+  gaps: [N, N, N, N, N, P, N, Y, Y, "?"]
+  closest: consolidation harm (raw trajectories beat in-place rewriting in their streaming ablation)
+  key: Continuously updated memory becomes less useful; in-place rewrite 43.2 vs append-only hidden-store 70.0 in the streaming variant table.
+  limitation: Diagnosis, no deployable fix proposed.
+
+- id: "2607.10608"
+  short: Compliance Trap
+  read: sections
+  memory_type: retrieved memory (web)
+  failure: harm
+  mitigation: none
+  extra_llm: N
+  gaps: [P, N, N, P, N, N, N, N, Y, Y]
+  closest: consumption-side harm analysis (Entry-Propagation-Recovery)
+  key: Similar compliance rates translate into larger damage for stronger agents; MemTrapBench; 3 seeds on MiniWoB++, permutation tests.
+  limitation: Authors state web-only and no embodied agents; no controller proposed.
+
+- id: "2505.16067"
+  short: Experience-following
+  read: sections
+  memory_type: query-execution pairs
+  failure: harm
+  mitigation: gate
+  extra_llm: Y
+  gaps: [N, N, N, N, N, N, N, N, Y, "?"]
+  closest: G-E background (experience following, error propagation, misaligned replay)
+  key: Agents copy retrieved executions; evaluator reliability decides whether addition/deletion helps.
+  limitation: Only addition and deletion studied.
+
+- id: "2610.34073"
+  short: Memory Tax
+  read: sections
+  memory_type: various
+  failure: harm
+  mitigation: none
+  extra_llm: Y
+  gaps: [N, N, N, N, N, N, Y, P, Y, N]
+  closest: G-D (net value of memory over raw retrieval)
+  key: Many memory methods underperform naive RAG on three benchmarks (negative net value).
+  limitation: Mostly static conversational benchmarks; stratified subsets.
+
+- id: "2603.18272"
+  short: ExpRAG
+  read: sections
+  memory_type: trajectory
+  failure: mismatch
+  mitigation: none
+  extra_llm: N
+  gaps: [N, P, N, N, N, N, "?", Y, Y, Y]
+  closest: baseline design (trajectory retrieval recipe; mismatched index still helps)
+  key: ALFWorld 4.48 -> 64.18 with inference-only retrieval; mean over 3 seeds, McNemar and bootstrap.
+  limitation: Scripted expert trajectories as memory; fixed read-only memory.
+
+- id: "2508.06433"
+  short: Memp
+  read: sections
+  memory_type: procedural (script, trajectory, proceduralization)
+  failure: none
+  mitigation: none
+  extra_llm: Y
+  gaps: [N, N, N, N, N, N, P, Y, Y, N]
+  closest: base framework
+  key: Build/retrieve/update procedural memory; ALFWorld and TravelPlanner; code github.com/zjunlp/MemP.
+  limitation: Vector retrieval with hand-made keys; relies on benchmark rewards.
+
+- id: "2512.10696"
+  short: ReMe
+  read: sections
+  memory_type: procedural
+  failure: none
+  mitigation: gate
+  extra_llm: Y
+  gaps: [N, N, N, N, N, N, "?", N, Y, P]
+  closest: utility-based refinement and pruning baseline
+  key: Fine-grained experience distillation plus refinement beats baselines on BFCL-V3 and AppWorld (mean +- std reported).
+  limitation: Retrieval once per task; LLM-as-judge validation.
+
+- id: "2602.01869"
+  short: Skill-Pro (seed list called it ProcMEM)
+  read: sections
+  memory_type: skill
+  failure: none
+  mitigation: gate, verify
+  extra_llm: Y
+  gaps: [N, N, N, N, P, N, "?", P, Y, P]
+  closest: skill evolution with a non-parametric PPO gate
+  key: ICML 2026 spotlight; results averaged over 50 episodes per setting; cross-task and cross-agent transfer.
+  limitation: The seed list title (ProcMEM) does not match the arXiv record; cite as Skill-Pro.
+
+- id: "2508.15305"
+  short: CFGM
+  read: sections
+  meta_venue: EMNLP 2025 (main), pp. 13029-13056, doi 10.18653/v1/2025.emnlp-main.659
+  memory_type: experience + tips
+  failure: mismatch
+  mitigation: ground
+  extra_llm: Y
+  gaps: [N, P, N, N, N, N, "?", Y, "?", N]
+  closest: G-A state side (fine-grained key-information analysis when the environment is anomalous)
+  key: Coarse-to-fine grounded memory; AlfWorld, WebShop, ScienceWorld gains over baselines.
+  limitation: Relies on LLM intrinsic knowledge; small training sets.
+
+- id: "2608.12847"
+  short: QCR
+  read: sections
+  memory_type: trajectory
+  failure: mismatch
+  mitigation: ground
+  extra_llm: Y
+  gaps: [N, Y, N, N, N, N, Y, N, "?", P]
+  closest: G-A state side (query-conditioned reuse; changed bindings)
+  key: "Same selected trajectory: QCR 62.3% success and -48.9% online tokens vs full trajectory; reusable memory exists for 94.8% of targets."
+  limitation: Post-selection only.
+
+- id: "2611.15600"
+  short: MemCredit
+  read: sections
+  memory_type: episodic
+  failure: harm
+  mitigation: gate
+  extra_llm: N
+  gaps: [N, N, N, N, P, "?", "?", Y, "?", P]
+  closest: G-B (counterfactual credit of individual memories, frozen policy)
+  key: Decision-utility memory selection on ALFWorld and WebShop.
+  limitation: Selects memories, not intervention types.
+
+- id: "2612.29081"
+  short: VAM
+  read: sections
+  memory_type: trajectory
+  failure: harm
+  mitigation: gate
+  extra_llm: N
+  gaps: [N, N, N, N, P, N, Y, Y, "?", Y]
+  closest: G-D (low-overhead memory valuation)
+  key: Query-conditioned value estimates for Top-K selection; ALFWorld 183 held-out games x 10 runs.
+  limitation: Selects memories, not interventions.
+
+- id: "2610.17544"
+  short: Limits of safe memory reuse
+  read: sections
+  memory_type: reasoning memory
+  failure: drift, harm
+  mitigation: verify, gate
+  extra_llm: N
+  gaps: [P, N, N, Y, N, P, P, N, Y, Y]
+  closest: G-C (controlled fact edits, stale memories), statistics practice
+  key: Memory reuse as sequential test; vote counters (ExpeL, ACE) tuned to the wrong change; 5 open models <=8B, 10 stream seeds, bootstrap.
+  limitation: Needs an exact verifier (KB execution, unit tests).
+
+- id: "2608.07429"
+  short: TEPA
+  read: sections
+  memory_type: evidence memory
+  failure: drift, consolidation
+  mitigation: repair
+  extra_llm: N
+  gaps: [P, N, N, Y, N, P, "?", N, "?", Y]
+  closest: G-C (controlled drift over 50 seeds; stale memory falls below no memory)
+  key: Append-only and last-write-wins fall below no memory under controlled drift; conflict-keyed revocation fixes it.
+  limitation: Needs extractable conflict keys.
+
+- id: "2612.01258"
+  short: MOV-Evol
+  read: sections
+  memory_type: procedural
+  failure: none
+  mitigation: gate
+  extra_llm: Y
+  gaps: [N, N, N, N, P, N, "?", P, Y, P]
+  closest: ALFWorld procedural-memory baseline with Holm-corrected paired tests
+  key: "134 unseen ALFWorld games: 130 (GLM-5.3) / 123 (Qwen3.8) vs MemP 128 / Memento-Skills 122."
+  limitation: One formation run per system.
+
+- id: "2610.25858"
+  short: Self-evolving continual learners
+  read: sections
+  memory_type: harness (prompt, memory, skills)
+  failure: drift
+  mitigation: none
+  extra_llm: Y
+  gaps: [P, N, N, P, N, N, "?", P, "?", "?"]
+  closest: workflow drift streams
+  key: No method learns new task groups strongly without degrading others.
+  limitation: Diagnostic.
+
+- id: "2608.21964"
+  short: Repo2Skill-Evo
+  read: sections
+  memory_type: repository skill
+  failure: drift
+  mitigation: repair
+  extra_llm: Y
+  gaps: [Y, N, N, P, N, N, "?", N, Y, P]
+  closest: silent staleness of skills (software)
+  key: 1,890 maintenance runs; affected-file coverage correlates with maintenance F1.
+  limitation: Software repositories only.
+
+- id: "2609.00243"
+  short: Invalidation Contracts
+  read: sections
+  memory_type: cross-episode memory
+  failure: drift
+  mitigation: verify
+  extra_llm: N
+  gaps: [Y, N, N, P, N, N, "?", N, "?", P]
+  closest: server-signalled invalidation of memory
+  key: Three seeds per cell; first-try rate by hint shape and constraint class.
+  limitation: Needs the environment to signal invalidation.
+
+- id: "2611.36802"
+  short: Self-Regression-Test
+  read: sections
+  memory_type: skill
+  failure: drift, consolidation
+  mitigation: verify
+  extra_llm: Y
+  gaps: [P, N, N, N, N, N, "?", N, Y, Y]
+  closest: regression contracts for evolving skills
+  key: Persistent behavioural contracts; three seeds, bootstrap CIs, Bonferroni.
+  limitation: Lifelong AgentBench only.
+
+- id: "2611.33184"
+  short: Semantic density / collapse
+  read: sections
+  memory_type: agent memory
+  failure: consolidation, harm
+  mitigation: none
+  extra_llm: "?"
+  gaps: [N, N, N, N, N, N, "?", Y, "?", Y]
+  closest: memory collapse diagnostics
+  key: Semantic density does not predict collapse; ALFWorld, WebShop, ScienceWorld, AppWorld; Wilcoxon and bootstrap.
+  limitation: Diagnostic.
+
+- id: "2609.27334"
+  short: Just-in-Time Memory
+  read: sections
+  memory_type: raw experience, curated at query time
+  failure: none
+  mitigation: abstract
+  extra_llm: Y
+  gaps: [N, P, N, N, N, N, "?", Y, Y, P]
+  closest: query-time curation (alternative to write-time abstraction)
+  key: Mean +- std over 3 task orderings on ALFWorld and WebShop.
+  limitation: Extra curation calls.
+
+- id: "2604.15774"
+  short: MemEvoBench
+  read: sections
+  memory_type: evolving memory
+  failure: harm
+  mitigation: none
+  extra_llm: Y
+  gaps: [N, N, N, N, N, N, N, N, Y, N]
+  closest: safety risks of memory misevolution
+  key: Benchmark of misevolution safety risks across many frontier models.
+  limitation: Safety focus, not task success.
+
+# --- background classics and surveys (abstract-level verification) ---
+- {id: "2210.03629", short: ReAct, read: abstract, memory_type: none, failure: none, mitigation: none, extra_llm: N, gaps: [N, N, N, N, N, N, N, Y, Y, N], closest: agent loop used by all baselines, key: Interleaved reasoning and acting (ALFWorld, WebShop)., limitation: no memory}
+- {id: "2303.11366", short: Reflexion, read: abstract, memory_type: verbal reflection, failure: none, mitigation: none, extra_llm: Y, gaps: [N, N, N, N, N, N, N, Y, "?", N], closest: classic baseline, key: Verbal reinforcement across trials., limitation: multi-attempt}
+- {id: "2305.16291", short: Voyager, read: abstract, memory_type: skill library (code), failure: none, mitigation: verify, extra_llm: Y, gaps: [N, N, N, N, N, N, N, N, N, N], closest: skill-library origin, key: Executable skill library in Minecraft., limitation: one environment}
+- {id: "2308.10144", short: ExpeL, read: abstract, memory_type: insights + trajectories, failure: none, mitigation: abstract, extra_llm: Y, gaps: [N, N, N, N, N, N, N, Y, "?", N], closest: classic baseline, key: Experiential learning from insights and successful trajectories., limitation: vote-based insight updates}
+- {id: "2409.07429", short: AWM, read: abstract, memory_type: workflow, failure: none, mitigation: abstract, extra_llm: Y, gaps: [N, N, N, N, N, N, N, N, "?", N], closest: classic baseline, key: Induces reusable workflows (Mind2Web, WebArena)., limitation: web only}
+- {id: "2306.07863", short: Synapse, read: abstract, memory_type: trajectory exemplar, failure: none, mitigation: abstract, extra_llm: N, gaps: [N, N, N, N, N, N, N, N, "?", N], closest: trajectory-as-exemplar baseline, key: Trajectory-as-exemplar prompting with memory (computer control)., limitation: web/computer only}
+- {id: "2010.03768", short: ALFWorld, read: abstract, memory_type: none, failure: none, mitigation: none, extra_llm: N, gaps: [N, N, N, N, N, N, N, N, N, N], closest: benchmark, key: Text-embodied household benchmark., limitation: benchmark}
+- {id: "2606.30306", short: Always-On Agents survey, read: abstract, memory_type: survey, failure: drift, mitigation: none, extra_llm: N, gaps: ["?", "?", "?", "?", "?", "?", "?", "?", "?", "?"], closest: survey, key: Persistent memory, state and governance survey., limitation: survey}
+- {id: "2512.16301", short: Adaptation of Agentic AI survey, read: abstract, memory_type: survey, failure: none, mitigation: none, extra_llm: N, gaps: ["?", "?", "?", "?", "?", "?", "?", "?", "?", "?"], closest: survey, key: Post-training, memory and skills survey., limitation: survey}
+
+- id: "2605.17641"
+  short: CMI
+  read: sections
+  memory_type: conversational memory
+  failure: harm
+  mitigation: gate
+  extra_llm: Y
+  gaps: [N, N, N, N, P, P, "?", N, "?", "?"]
+  closest: "G-B (select memories by causal effect vs the no-memory condition)"
+  key: Causal-LoCoMo benchmark; memories selected only if they improve the deterministic task score relative to no memory.
+  limitation: Uses gold role annotations (useful/irrelevant/harmful); conversational, not agentic tasks.
+
+- id: "2611.25583"
+  short: DriftGuard
+  read: sections
+  memory_type: retrieved memory
+  failure: harm
+  mitigation: verify
+  extra_llm: N
+  gaps: [N, N, N, N, N, P, Y, N, Y, "?"]
+  closest: "online attribution of behavioural drift to retrieved memories"
+  key: Two-stage framework decoupling offline causal supervision from online estimation under serving latency budgets.
+  limitation: "'Memory drift' here is agent behaviour drift, not environment/interface drift."

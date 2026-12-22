@@ -1,0 +1,499 @@
+arxiv_id,title,published,search_tags,decision
+1810.08163,Fast deep reinforcement learning using online adjustments from the past,2018-10-18,S5,excluded at title/abstract screening
+2010.03768,ALFWorld: Aligning Text and Embodied Environments for Interactive Learning,2020-10-08,seed,included
+2205.14310,Approximate Conditional Coverage & Calibration via Neural Model Approximations,2022-05-28,S13,excluded at title/abstract screening
+2210.03629,ReAct: Synergizing Reasoning and Acting in Language Models,2022-10-06,seed,included
+2211.09935,CAPE: Corrective Actions from Precondition Errors using Large Language Models,2022-11-17,S12,excluded at title/abstract screening
+2303.11366,Reflexion: Language Agents with Verbal Reinforcement Learning,2023-03-20,seed,included
+2305.16291,Voyager: An Open-Ended Embodied Agent with Large Language Models,2023-05-25,seed,included
+2306.07863,Synapse: Trajectory-as-Exemplar Prompting with Memory for Computer Control,2023-06-13,seed,included
+2307.09909,Chit-Chat or Deep Talk: Prompt Engineering for Process Mining,2023-07-19,S12,excluded at title/abstract screening
+2308.10144,ExpeL: LLM Agents Are Experiential Learners,2023-08-20,seed,included
+2312.17259,Empowering Working Memory for Large Language Model Agents,2023-12-22,S7,excluded at title/abstract screening
+2402.09727,A Human-Inspired Reading Agent with Gist Memory of Very Long Contexts,2024-02-15,S7,excluded at title/abstract screening
+2402.10178,TDAG: A Multi-Agent Framework based on Dynamic Task Decomposition and Agent Generation,2024-02-15,S3,excluded at title/abstract screening
+2405.20189,Nadine: An LLM-driven Intelligent Social Robot with Affective Capabilities and Human-like Memory,2024-05-30,S7,excluded at title/abstract screening
+2407.04363,AriGraph: Learning Knowledge Graph World Models with Episodic Memory for LLM Agents,2024-07-05,S7,excluded at title/abstract screening
+2409.07429,Agent Workflow Memory,2024-09-11,seed,included
+2409.14488,Enhancing LLM-based Autonomous Driving Agents to Mitigate Perception Attacks,2024-09-22,S3,excluded at title/abstract screening
+2410.02644,Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents,2024-10-03,S8,excluded at title/abstract screening
+2502.06975,Position: Episodic Memory is the Missing Piece for Long-Term LLM Agents,2025-02-10,S7,excluded at title/abstract screening
+2502.16796,MobileSteward: Integrating Multiple App-Oriented Agents with Self-Evolution to Automate Cross-App Instructions,2025-02-24,S3,excluded at title/abstract screening
+2503.03704,Memory Injection Attacks on LLM Agents via Query-Only Interaction,2025-03-05,S8,excluded at title/abstract screening
+2503.16248,Real AI Agents with Fake Memories: Fatal Context Manipulation Attacks on Web3 Agents,2025-03-20,S8,excluded at title/abstract screening
+2503.23804,DrunkAgent: Stealthy Memory Corruption in LLM-Powered Recommender Agents,2025-03-31,S7,excluded at title/abstract screening
+2505.03434,Procedural Memory Is Not All You Need: Bridging Cognitive Gaps in LLM-Based Agents,2025-05-06,S1,excluded at title/abstract screening
+2505.10978,Group-in-Group Policy Optimization for LLM Agent Training,2025-05-16,S2,excluded at title/abstract screening
+2505.13497,Learning Hierarchical Domain Models Through Environment-Grounded Interaction,2025-05-15,S12,excluded at title/abstract screening
+2505.16067,How Memory Management Impacts LLM Agents: An Empirical Study of Experience-Following Behavior,2025-05-21,S3,included
+2505.18279,Collaborative Memory: Multi-User Memory Sharing in LLM Agents with Dynamic Access Control,2025-05-23,S6,excluded at title/abstract screening
+2505.19549,From Single to Multi-Granularity: Toward Long-Term Memory Association and Selection of Conversational Agents,2025-05-26,S5,excluded at title/abstract screening
+2505.22006,Efficiently Enhancing General Agents With Hierarchical-categorical Memory,2025-05-28,S5,excluded at title/abstract screening
+2506.04287,Automated Skill Discovery for Language Agents through Exploration and Iterative Feedback,2025-06-04,S4,excluded at title/abstract screening
+2506.15635,FindingDory: A Benchmark to Evaluate Memory in Embodied Agents,2025-06-18,S11,excluded at title/abstract screening
+2507.00081,State and Memory is All You Need for Robust and Reliable AI Agents,2025-06-30,S5,excluded at title/abstract screening
+2507.14800,Large Language Model as An Operator: An Experience-Driven Solution for Distribution Network Voltage Control,2025-07-20,S12,excluded at title/abstract screening
+2508.03341,What Deserves Memory: Adaptive Memory Distillation for LLM Agents,2025-08-05,S7,excluded at title/abstract screening
+2508.04903,RCR-Router: Efficient Role-Aware Context Routing for Multi-Agent LLM Systems with Structured Memory,2025-08-06,S6/S7,excluded at title/abstract screening
+2508.06433,Memp: Exploring Agent Procedural Memory,2025-08-08,S1,included
+2508.08127,BlindGuard: Safeguarding LLM-based Multi-Agent Systems under Unknown Attacks,2025-08-11,S8,excluded at title/abstract screening
+2508.13915,Structured Agentic Workflows for Financial Time-Series Modeling with LLMs and Reflective Feedback,2025-08-19,S3,excluded at title/abstract screening
+2508.15305,Coarse-to-Fine Grounded Memory for LLM Agent Planning,2025-08-21,S5,included
+2508.16153,Memento: Fine-tuning LLM Agents without Fine-tuning LLMs,2025-08-22,S7,excluded at title/abstract screening
+2508.16629,Learn to Memorize: Optimizing LLM-based Agents with Adaptive Memory Framework,2025-08-15,S6,excluded at title/abstract screening
+2509.11145,Text2Mem: A Unified Memory Operation Language for Memory Operating System,2025-09-14,S9,excluded at title/abstract screening
+2509.24704,MemGen: Weaving Generative Latent Memory for Self-Evolving Agents,2025-09-29,S1,excluded at title/abstract screening
+2509.25370,Where LLM Agents Fail and How They can Learn From Failures,2025-09-29,S2/S3,excluded at title/abstract screening
+2510.01375,Fine-tuning with RAG for Improving LLM Learning of New Skills,2025-10-01,S2,excluded at title/abstract screening
+2510.04851,LEGOMem: Modular Procedural Memory for Multi-agent LLM Systems for Workflow Automation,2025-10-06,S1,excluded at title/abstract screening
+2510.15966,PISA: A Pragmatic Psych-Inspired Unified Memory System for Enhanced AI Agency,2025-10-12,S5,excluded at title/abstract screening
+2510.21618,DeepAgent: A General Reasoning Agent with Scalable Toolsets,2025-10-24,S2,excluded at title/abstract screening
+2510.23730,Evaluating Long-Term Memory for Long-Context Question Answering,2025-10-27,S1,excluded at title/abstract screening
+2510.27418,Dynamic Affective Memory Management for Personalized LLM Agents,2025-10-31,S4,excluded at title/abstract screening
+2511.02424,ReAcTree: Hierarchical LLM Agent Trees with Control Flow for Long-Horizon Task Planning,2025-11-04,S7,excluded at title/abstract screening
+2511.10030,Multi-agent In-context Coordination via Decentralized Memory Retrieval,2025-11-13,S5,excluded at title/abstract screening
+2511.20857,Evo-Memory: Benchmarking LLM Agent Test-time Learning with Self-Evolving Memory,2025-11-25,S7,excluded at title/abstract screening
+2511.21678,Agentic Learner with Grow-and-Refine Multimodal Semantic Memory,2025-11-26,S3,excluded at title/abstract screening
+2511.21730,A Benchmark for Procedural Memory Retrieval in Language Agents,2025-11-21,S1,excluded at title/abstract screening
+2512.04515,EgoLCD: Egocentric Video Generation with Long Context Diffusion,2025-12-04,S11,excluded at title/abstract screening
+2512.10696,"Remember Me, Refine Me: A Dynamic Procedural Memory Framework for Experience-Driven Agent Evolution",2025-12-11,S1,included
+2512.11303,Unifying Dynamic Tool Creation and Cross-Task Experience Sharing through Cognitive Memory Architecture,2025-12-12,S5,excluded at title/abstract screening
+2512.13859,Neuromodulation-inspired gated associative memory networks: extended memory retrieval and emergent multistability,2025-12-15,S6,excluded at title/abstract screening
+2512.15813,CodeMem: Architecting Reproducible Agents via Dynamic MCP and Procedural Memory,2025-12-17,S1,excluded at title/abstract screening
+2512.16301,"Adaptation of Agentic AI: A Survey of Post-Training, Memory, and Skills",2025-12-18,seed,included
+2512.17102,Reinforcement Learning for Self-Improving Agent with Skill Library,2025-12-18,S2,excluded at title/abstract screening
+2512.18746,MemEvolve: Meta-Evolution of Agent Memory Systems,2025-12-21,S5,excluded at title/abstract screening
+2512.18950,Learning Hierarchical Procedural Memory for LLM Agents through Bayesian Selection and Contrastive Refinement,2025-12-22,S1/S2,excluded at title/abstract screening
+2512.20092,Memory-T1: Reinforcement Learning for Temporal Reasoning in Multi-session Agents,2025-12-23,S6,excluded at title/abstract screening
+2512.20278,Synthesizing Procedural Memory: Challenges and Architectures in Automated Workflow Generation,2025-12-23,S1,excluded at title/abstract screening
+2512.22038,Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System,2025-12-26,S4,excluded at title/abstract screening
+2512.23880,CASCADE: Cumulative Agentic Skill Creation through Autonomous Development and Evolution,2025-12-29,S7/S12,excluded at title/abstract screening
+2601.03192,MemRL: Self-Evolving Agents via Runtime Reinforcement Learning on Episodic Memory,2026-01-06,S2,excluded at title/abstract screening
+2601.03236,MAGMA: A Multi-Graph based Agentic Memory Architecture for AI Agents,2026-01-06,S5,excluded at title/abstract screening
+2601.05293,"A Survey of Agentic AI and Cybersecurity: Challenges, Opportunities and Use-case Prototypes",2026-01-08,S8,excluded at title/abstract screening
+2601.05504,Memory Poisoning Attack and Defense on Memory Based LLM-Agents,2026-01-09,S8,excluded at title/abstract screening
+2601.07470,Learning How to Remember: A Meta-Cognitive Management Method for Structured and Transferable Agent Memory,2026-01-12,S2/S3,excluded at title/abstract screening
+2601.11653,AI Agents Need Memory Control Over More Context,2026-01-15,S8,excluded at title/abstract screening
+2601.11913,LSTM-MAS: A Long Short-Term Memory Inspired Multi-Agent System for Long-Context Understanding,2026-01-17,S6,excluded at title/abstract screening
+2601.13383,"A Lightweight Modular Framework for Constructing Autonomous Agents Driven by Large Language Models: Design, Implementation, and Applications in AgentForge",2026-01-19,S12,excluded at title/abstract screening
+2601.15703,Agentic Uncertainty Quantification,2026-01-22,S3,excluded at title/abstract screening
+2601.18204,MemWeaver: Weaving Hybrid Memories for Traceable Long-Horizon Agentic Reasoning,2026-01-26,S5,excluded at title/abstract screening
+2601.19199,MAGNET: Towards Adaptive GUI Agents with Memory-Driven Knowledge Evolution,2026-01-27,S4,excluded at title/abstract screening
+2601.20352,AMA: Adaptive Memory via Multi-Agent Collaboration,2026-01-28,S5,excluded at title/abstract screening
+2601.23014,Mem-T: Densifying Rewards for Long-Horizon Memory Agents,2026-01-30,S5,excluded at title/abstract screening
+2602.01869,Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents,2026-02-02,S1,included
+2602.03036,LatentMem: Customizing Latent Memory for Multi-Agent Systems,2026-02-03,S5,excluded at title/abstract screening
+2602.06052,A Survey of Agent Memory in the Second Half: Towards Self-Evolving and Long-Horizon Agents,2026-01-14,S6,excluded at title/abstract screening
+2602.07755,Learning to Continually Learn via Meta-learning Agentic Memory Designs,2026-02-08,S5,excluded at title/abstract screening
+2602.08234,SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning,2026-02-09,S2,excluded at title/abstract screening
+2602.08369,MemAdapter: Fast Alignment across Agent Memory Paradigms via Generative Subgraph Retrieval,2026-02-09,S5,excluded at title/abstract screening
+2602.14038,Choosing How to Remember: Adaptive Memory Structures for LLM Agents,2026-02-15,S6,excluded at title/abstract screening
+2602.16173,Learning Personalized Agents from Human Feedback,2026-02-18,S11,excluded at title/abstract screening
+2602.16493,MMA: Multimodal Memory Agent,2026-02-18,S4/S6,excluded at title/abstract screening
+2602.16901,AgentLAB: Benchmarking LLM Agents against Long-Horizon Attacks,2026-02-18,S8,excluded at title/abstract screening
+2602.17049,IntentCUA: Learning Intent-level Representations for Skill Abstraction and Multi-Agent Planning in Computer-Use Agents,2026-02-19,S3,excluded at title/abstract screening
+2602.19555,SOK: A Taxonomy of Attack Vectors and Defense Strategies for Agentic Supply Chain Runtime,2026-02-23,S8,excluded at title/abstract screening
+2602.20156,Skill-Inject: Measuring Agent Vulnerability to Skill File Attacks,2026-02-23,S12,excluded at title/abstract screening
+2602.20309,QuantVLA: Scale-Calibrated Post-Training Quantization for Vision-Language-Action Models,2026-02-23,S11,excluded at title/abstract screening
+2602.21394,MemoPhishAgent: Memory-Augmented Multi-Modal LLM Agent for Phishing URL Detection,2026-02-24,S7,excluded at title/abstract screening
+2603.01145,AutoSkill: Experience-Driven Lifelong Learning via Skill Self-Evolution,2026-03-01,S12,excluded at title/abstract screening
+2603.03024,MA-CoNav: A Master-Slave Multi-Agent Framework with Hierarchical Collaboration and Dual-Level Reflection for Long-Horizon Embodied VLN,2026-03-03,S11,excluded at title/abstract screening
+2603.03296,PlugMem: A Task-Agnostic Plugin Memory Module for LLM Agents,2026-02-06,S7,excluded at title/abstract screening
+2603.04448,"SkillNet: Create, Evaluate, and Connect AI Skills",2026-02-26,S2,excluded at title/abstract screening
+2603.07379,"SoK: Agentic Retrieval-Augmented Generation (RAG): Taxonomy, Architectures, Evaluation, and Research Directions",2026-03-07,S8,excluded at title/abstract screening
+2603.07997,CMMR-VLN: Vision-and-Language Navigation via Continual Multimodal Memory Retrieval,2026-03-09,S7,excluded at title/abstract screening
+2603.09036,SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding,2026-03-10,S12,excluded at title/abstract screening
+2603.09641,"PRECEPT: Planning Resilience via Experience, Context Engineering & Probing Trajectories A Unified Framework for Test-Time Adaptation with Compositional Rule Learning and Pareto-Guided Prompt Evolution",2026-03-10,S4,excluded at title/abstract screening
+2603.11619,Taming OpenClaw: Security Analysis and Mitigation of Autonomous LLM Agent Threats,2026-03-12,S8,excluded at title/abstract screening
+2603.11768,"Governing Evolving Memory in LLM Agents: Risks, Mechanisms, and the Stability and Safety Governed Memory (SSGM) Framework",2026-03-12,S7,excluded at title/abstract screening
+2603.14597,D-MEM: Dopamine-Gated Agentic Memory via Reward Prediction Error Routing,2026-03-15,S6,excluded at title/abstract screening
+2603.15183,Token Coherence: Adapting MESI Cache Protocols to Minimize Synchronization Overhead in Multi-Agent LLM Systems,2026-03-16,S4,excluded at title/abstract screening
+2603.15642,CraniMem: Cranial Inspired Gated and Bounded Memory for Agentic Systems,2026-03-03,S6,excluded at title/abstract screening
+2603.17831,RPMS: Enhancing LLM-Based Embodied Planning through Rule-Augmented Memory Synergy,2026-03-18,S7/S11,excluded at title/abstract screening
+2603.18272,Retrieval-Augmented LLM Agents: Learning to Learn from Experience,2026-03-18,seed,included
+2603.20285,"AgentComm-Bench: Stress-Testing Cooperative Embodied AI Under Latency, Packet Loss, and Bandwidth Collapse",2026-03-18,S4,excluded at title/abstract screening
+2603.20357,Memory poisoning and secure multi-agent systems,2026-03-20,S8,excluded at title/abstract screening
+2603.22386,From Static Templates to Dynamic Runtime Graphs: A Survey of Workflow Optimization for LLM Agents,2026-03-23,S7,excluded at title/abstract screening
+2603.28716,Dynamic Dual-Granularity Skill Bank for Agentic RL,2026-03-30,S2,excluded at title/abstract screening
+2604.00556,HabitatAgent: An End-to-End Multi-Agent System for Housing Consultation,2026-04-01,S6,excluded at title/abstract screening
+2604.01350,No Attacker Needed: Unintentional Cross-User Contamination in Shared-State LLM Agents,2026-04-01,S8,excluded at title/abstract screening
+2604.02268,SKILL0: In-Context Agentic Reinforcement Learning for Skill Internalization,2026-04-02,S2,excluded at title/abstract screening
+2604.02623,"Poison Once, Exploit Forever: Environment-Injected Memory Poisoning Attacks on Web Agents",2026-04-03,S8,excluded at title/abstract screening
+2604.02734,Aligning Progress and Feasibility: A Neuro-Symbolic Dual Memory Framework for Long-Horizon LLM Agents,2026-04-03,S11,excluded at title/abstract screening
+2604.04804,SkillX: Automatically Constructing Skill Knowledge Bases for Agents,2026-04-06,S2,excluded at title/abstract screening
+2604.05333,Graph-of-Skills: Dependency-Aware Structural Retrieval for Massive Agent Skills,2026-04-07,S2,excluded at title/abstract screening
+2604.07392,Event-Centric World Modeling with Memory-Augmented Retrieval for Embodied Decision-Making,2026-04-08,S5,excluded at title/abstract screening
+2604.07487,CLEAR: Context Augmentation from Contrastive Learning of Experience via Agentic Reflection,2026-04-08,S2,excluded at title/abstract screening
+2604.08064,ImplicitMemBench: Measuring Unconscious Behavioral Adaptation in Large Language Models,2026-04-09,S1,excluded at title/abstract screening
+2604.11572,DA-PTQ: Drift-Aware Post-Training Quantization for Efficient Vision-Language-Action Models,2026-04-13,S11,excluded at title/abstract screening
+2604.11641,CodeTracer: Towards Traceable Agent States,2026-04-13,S3,excluded at title/abstract screening
+2604.12007,When to Forget: A Memory Governance Primitive,2026-04-13,S4,excluded at title/abstract screening
+2604.12081,Human-Inspired Context-Selective Multimodal Memory for Social Robots,2026-04-13,S5,excluded at title/abstract screening
+2604.14004,Memory Transfer Learning: How Memories are Transferred Across Domains in Coding Agents,2026-04-15,S3,excluded at title/abstract screening
+2604.15774,MemEvoBench: Benchmarking Safety Risks from Memory Misevolution in LLM Agents,2026-04-17,S3/S7,included
+2604.15877,"Experience Compression Spectrum: Unifying Memory, Skills, and Rules in LLM Agents",2026-04-17,S7,excluded at title/abstract screening
+2604.17870,GraSP: Graph-Structured Skill Compositions for LLM Agents,2026-04-20,S2/S12,excluded at title/abstract screening
+2604.19795,Prism: An Evolutionary Memory Substrate for Multi-Agent Open-Ended Discovery,2026-04-08,S6,excluded at title/abstract screening
+2604.20006,From Recall to Forgetting: Benchmarking Long-Term Memory for Personalized Agents,2026-04-21,S4,excluded at title/abstract screening
+2604.20261,Memory-Augmented LLM-based Multi-Agent System for Automated Feature Generation on Tabular Data,2026-04-22,S1,excluded at title/abstract screening
+2604.20598,"Self-Aware Vector Embeddings for Retrieval-Augmented Generation: A Neuroscience-Inspired Framework for Temporal, Confidence-Weighted, and Relational Knowledge",2026-04-22,S4,excluded at title/abstract screening
+2604.27003,When Continual Learning Moves to Memory: A Study of Experience Reuse in LLM Agents,2026-04-29,S1/S3,included
+2604.27283,Learning When to Remember: Risk-Sensitive Contextual Bandits for Abstention-Aware Memory Retrieval in LLM-Based Coding Agents,2026-04-30,S6/S8,included
+2604.27488,Skills-Coach: A Self-Evolving Skill Optimizer via Training-Free GRPO,2026-04-30,S12,excluded at title/abstract screening
+2604.27707,"Contextual Agentic Memory is a Memo, Not True Memory",2026-04-30,S8,excluded at title/abstract screening
+2605.00702,Learning How and What to Memorize: Cognition-Inspired Two-Stage Optimization for Evolving Memory,2026-05-01,S7,excluded at title/abstract screening
+2605.01386,MemORAI: Memory Organization and Retrieval via Adaptive Graph Intelligence for LLM Conversational Agents,2026-05-02,S5,excluded at title/abstract screening
+2605.01567,Feedback-Normalized Developer Memory for Reinforcement-Learning Coding Agents: A Safety-Gated MCP Architecture,2026-05-02,S6,excluded at title/abstract screening
+2605.02199,MEMAUDIT: An Exact Package-Oracle Evaluation Protocol for Budgeted Long-Term LLM Memory Writing,2026-05-04,S6,excluded at title/abstract screening
+2605.03804,ScrapMem: A Bio-Inspired Framework for On-Device Personalized Agent Memory via Optical Forgetting,2026-05-05,S7,excluded at title/abstract screening
+2605.03989,An Agent-Oriented Pluggable Experience-RAG Skill for Experience-Driven Retrieval Strategy Orchestration,2026-05-05,S6,excluded at title/abstract screening
+2605.04264,Governed Collaborative Memory as Artificial Selection in LLM-Based Multi-Agent Systems,2026-05-05,S6,excluded at title/abstract screening
+2605.06130,Skill1: Unified Evolution of Skill-Augmented Agents via Reinforcement Learning,2026-05-07,S2,excluded at title/abstract screening
+2605.06527,STALE: Can LLM Agents Know When Their Memories Are No Longer Valid?,2026-05-07,S4,excluded at title/abstract screening
+2605.06702,CASCADE: Case-Based Continual Adaptation for Large Language Models During Deployment,2026-05-05,S7,excluded at title/abstract screening
+2605.06924,A$^2$RD: Agentic Autoregressive Diffusion for Long Video Consistency,2026-05-07,S3,excluded at title/abstract screening
+2605.06978,Group of Skills: Group-Structured Skill Retrieval for Agent Skill Libraries,2026-05-07,S2,excluded at title/abstract screening
+2605.07242,MEMOREPAIR: Barrier-First Cascade Repair in Agentic Memory,2026-05-08,S4,excluded at title/abstract screening
+2605.07594,"MemCompiler: Compile, Don't Inject -- State-Conditioned Memory for Embodied Agents",2026-05-08,S5,excluded at title/abstract screening
+2605.08374,MemQ: Integrating Q-Learning into Self-Evolving Memory Agents over Provenance DAGs,2026-05-08,S7,excluded at title/abstract screening
+2605.08828,When Agents Overtrust Environmental Evidence: An Extensible Agentic Framework for Benchmarking Evidence-Grounding Defects in LLM Agents,2026-05-09,S8,excluded at title/abstract screening
+2605.09033,ShadowMerge: A Novel Poisoning Attack on Graph-Based Agent Memory via Relation-Channel Conflicts,2026-05-09,S8,excluded at title/abstract screening
+2605.10813,"NanoResearch: Co-Evolving Skills, Memory, and Policy for Personalized Research Automation",2026-05-11,S12,excluded at title/abstract screening
+2605.10990,Skill Drift Is Contract Violation: Proactive Maintenance for LLM Agent Skill Libraries,2026-05-09,S4,included
+2605.12039,SkillGraph: Skill-Augmented Reinforcement Learning for Agents via Evolving Skill Graphs,2026-05-12,S2,excluded at title/abstract screening
+2605.12978,Useful Memories Become Faulty When Continuously Updated by LLMs,2026-05-13,seed,included
+2605.13716,SkillOps: Managing LLM Agent Skill Libraries as Self-Maintaining Software Ecosystems,2026-05-13,S2,excluded at title/abstract screening
+2605.15155,Self-Distilled Agentic Reinforcement Learning,2026-05-14,S2,excluded at title/abstract screening
+2605.15759,DimMem: Dimensional Structuring for Efficient Long-Term Agent Memory,2026-05-15,S7,excluded at title/abstract screening
+2605.16857,Learning to Learn from Multimodal Experience,2026-05-16,S5,excluded at title/abstract screening
+2605.16986,Skills on the Fly: Test-Time Adaptive Skill Synthesis for LLM Agents,2026-05-16,S2,excluded at title/abstract screening
+2605.17641,Causal Intervention-Based Memory Selection for Long-Horizon LLM Agents,2026-05-17,S3/S6,included
+2605.18401,"SkillsVote: Lifecycle Governance of Agent Skills from Collection, Recommendation to Evolution",2026-05-18,S12,excluded at title/abstract screening
+2605.18652,MementoGUI: Learning Agentic Multimodal Memory Control for Long-Horizon GUI Agents,2026-05-18,S6,excluded at title/abstract screening
+2605.18930,OEP: Poisoning Self-Evolving LLM Agents via Locally Correct but Non-Transferable Experiences,2026-05-18,S7,excluded at title/abstract screening
+2605.19338,STAR-PólyaMath: Multi-Agent Reasoning under Persistent Meta-Strategic Supervision,2026-05-19,S3,excluded at title/abstract screening
+2605.20616,Auto-Dreamer: Learning Offline Memory Consolidation for Language Agents,2026-05-20,S2,excluded at title/abstract screening
+2605.21463,Mem-$π$: Adaptive Memory through Learning When and What to Generate,2026-05-20,S6/S7,excluded at title/abstract screening
+2605.23043,HawkesLLM: Semantic Uncertainty Propagation in Agentic Text Simulation,2026-05-21,S6,excluded at title/abstract screening
+2605.23657,OpenSkillEval: Automatically Auditing the Open Skill Ecosystem for LLM Agents,2026-05-22,S12,excluded at title/abstract screening
+2605.25535,Personalize-then-Store: Benchmarking and Learning Personalized Memory for Long-horizon Agents,2026-05-25,S6,excluded at title/abstract screening
+2605.25869,Mitigating Provenance-Role Collapse in Long-Term Agents via Typed Memory Representation,2026-05-25,S5,excluded at title/abstract screening
+2605.27240,ENPMR-Bench: Benchmarking Proactive Memory Retrieval for Emotional Support Agents,2026-05-26,S5,excluded at title/abstract screening
+2605.27955,Skill-as-Pseudocode: Refactoring Skill Libraries to Pseudocode for LLM Agents,2026-05-27,S2,excluded at title/abstract screening
+2605.28424,Skill0.5: Joint Skill Internalization and Utilization for Out-of-Distribution Generalization in Agentic Reinforcement Learning,2026-05-27,S2,excluded at title/abstract screening
+2605.29341,WorldMemArena: Evaluating Multimodal Agent Memory Through Action-World Interaction,2026-05-28,S4,excluded at title/abstract screening
+2605.29960,MemPoison: Bypassing Selective Memory Mechanisms to Plant Backdoors in LLM Agents,2026-05-28,S8,excluded at title/abstract screening
+2605.30058,HEART-Bench: Do LLMs Make Persona-Consistent Decisions?,2026-05-28,S5/S12,excluded at title/abstract screening
+2605.30711,SAGE: A Novelty Gate for Efficient Memory Evolution in Agentic LLMs,2026-05-29,S6,excluded at title/abstract screening
+2606.00547,Learning to Retrieve: Dual-Level Long-Term Memory for Text-to-SQL Agents,2026-05-30,S6,excluded at title/abstract screening
+2606.01886,Absorbing Complexity: An Interaction-Native Knowledge Harness for Financial LLM Agents,2026-06-01,S4,excluded at title/abstract screening
+2606.02304,Unified Context Evolution for LLM Agents,2026-06-01,S2,excluded at title/abstract screening
+2606.02355,SIRI: Self-Internalizing Reinforcement Learning with Intrinsic Skills for LLM Agent Training,2026-06-01,S2,excluded at title/abstract screening
+2606.03056,SkillDAG: Self-Evolving Typed Skill Graphs for LLM Skill Selection at Scale,2026-06-02,S2,excluded at title/abstract screening
+2606.03197,MemTrain: Self-Supervised Context Memory Training,2026-06-02,S7,excluded at title/abstract screening
+2606.03221,VirtualMLE: A Virtual ML Engineer that Optimizes Sequential Recommenders,2026-06-02,S7,excluded at title/abstract screening
+2606.04329,From Untrusted Input to Trusted Memory: A Systematic Study of Memory Poisoning Attacks in LLM Agents,2026-06-03,S8,excluded at title/abstract screening
+2606.04823,R-APS: Compositional Reasoning and In-Context Meta-Learning for Constrained Design via Reflective Adversarial Pareto Search,2026-06-03,S3,excluded at title/abstract screening
+2606.04896,Channel Fracture: Three Instances of Cross-Boundary Silent Delivery Reliability Failures in Multi-Agent Systems,2026-06-03,S8,excluded at title/abstract screening
+2606.05684,AdaMEM: Test-Time Adaptive Memory for Language Agents,2026-06-04,S2/S5,excluded at title/abstract screening
+2606.06036,"Memory is Reconstructed, Not Retrieved: Graph Memory for LLM Agents",2026-06-04,S5,excluded at title/abstract screening
+2606.06054,Beyond Similarity: Trustworthy Memory Search for Personal AI Agents,2026-06-04,S6,excluded at title/abstract screening
+2606.06787,AdMem: Advanced Memory for Task-solving Agents,2026-06-05,S1,excluded at title/abstract screening
+2606.06923,Declarative Skills for AI Agents in Knowledge-Grounded Tool-Use Workflows,2026-06-05,S12,excluded at title/abstract screening
+2606.08049,SKILL.nb: Selective Formalization and Gated Execution for Durable Agent Workflows,2026-06-06,seed,included
+2606.08656,From Player to Master: Enhancing Test-Time Learning of LLM Agents via Reinforcement Learning over Memory,2026-06-07,S7,excluded at title/abstract screening
+2606.09774,Auto-Configuring Scientific Simulators with Lightweight Coding-Agent Adapters,2026-06-08,S9,excluded at title/abstract screening
+2606.10742,MemVenom: Triggered Poisoning of Multimodal Memories in Web Agents,2026-06-09,S8,excluded at title/abstract screening
+2606.11256,My Chemical Harness: Evolutionary Molecular Design over Synthetic Pathways with Large Language Model Agents,2026-06-08,S7,excluded at title/abstract screening
+2606.11869,Agents All the Way Down; A Methodology for Building Custom AI Agents from Substrate to Production,2026-06-10,S12,excluded at title/abstract screening
+2606.14106,Naive Visual Memory is Not Enough: A Failure-Mode Study of GUI Agents,2026-06-12,S5,excluded at title/abstract screening
+2606.15685,Learning New Tasks via Reusable Skills: Skill-Compositional Experts for Embodied Continual Learning,2026-06-14,S11,excluded at title/abstract screening
+2606.15899,SkillVetBench: LLM-as-Judge for Multi-Dimensional Security Risk Evaluation in Open-Source LLM Agent Skills,2026-06-14,S8,excluded at title/abstract screening
+2606.17642,FinAcumen: Financial Multimodal Reasoning via Self-Evolving Experience Memory Harness,2026-06-16,S5,excluded at title/abstract screening
+2606.18847,WorldLines: Benchmarking and Modeling Long-Horizon Stateful Embodied Agents,2026-06-17,S5,excluded at title/abstract screening
+2606.19559,Uncertainty Decomposition for Clarification Seeking in LLM Agents,2026-06-17,S2,excluded at title/abstract screening
+2606.19911,Multi-Agent Transactive Memory,2026-06-18,S2,excluded at title/abstract screening
+2606.23127,"Managing Procedural Memory in LLM Agents: Control, Adaptation, and Evaluation",2026-06-22,S1,excluded at title/abstract screening
+2606.25161,TRUSTMEM: Learning Trustworthy Memory Consolidation for LLM Agents with Long-Term Memory,2026-06-23,S7,excluded at title/abstract screening
+2606.25729,A Theory of Bootstrap Coverage Calibration for Generalized Posterior Credible Sets,2026-06-24,S13,excluded at title/abstract screening
+2606.26511,Temporal Validity in Retrieval Memory: Eliminating Stale-Fact Errors for AI Agents over Evolving Knowledge,2026-06-25,S4,excluded at title/abstract screening
+2606.26524,VIGIL: Runtime Enforcement of Behavioral Specifications in AI Agent Skills,2026-06-25,S12,excluded at title/abstract screening
+2606.26790,OPID: On-Policy Skill Distillation for Agentic Reinforcement Learning,2026-06-25,S2,excluded at title/abstract screening
+2606.26806,"Memory Depth, Not Memory Access: Selective Parametric Consolidation for Long-Running Language Agents",2026-06-25,S4,excluded at title/abstract screening
+2606.27136,Joint Learning of Experiential Rules and Policies for Large Language Model Agents,2026-06-25,S2,excluded at title/abstract screening
+2606.29502,UCOB: Learning to Utilize and Evolve Agentic Skills via Credit-Aware On-Policy Bidirectional Self-Distillation,2026-06-28,S2,excluded at title/abstract screening
+2606.29774,Analytic Concept-Centric Memory for Agentic Embodied Manipulation,2026-06-29,S5,excluded at title/abstract screening
+2606.29824,Neural Procedural Memory: Empowering LLM Agents with Implicit Activation Steering,2026-06-29,S1,excluded at title/abstract screening
+2606.29961,DuoMem: Towards Capable On-Device Memory Agents via Dual-Space Distillation,2026-06-29,S1,excluded at title/abstract screening
+2606.30306,"Always-OnAgents:A Survey of Persistent Memory, State, and Governance in LLMAgents",2026-06-29,seed,included
+2606.30639,Self-Evolving World Models for LLM Agent Planning,2026-06-29,S2/S7,excluded at title/abstract screening
+2606.31650,"ECHO: Prune To Act, Trace To Learn With Selective Turn Memory In Agentic RL",2026-06-30,S6,excluded at title/abstract screening
+2607.01043,DART-VLN: Test-Time Memory Decay and Anti-Loop Regularization for Discrete Vision-Language Navigation,2026-07-01,S4,excluded at title/abstract screening
+2607.01071,MemSyco-Bench: Benchmarking Sycophancy in Agent Memory,2026-07-01,S12,excluded at title/abstract screening
+2607.01709,COMFYCLAW: Self-Evolving Skill Harnesses for Image Generation Workflows,2026-07-02,S4,excluded at title/abstract screening
+2607.02846,Object-Centric Environment Modeling for Agentic Tasks,2026-07-03,S4,excluded at title/abstract screening
+2607.03516,AGL-1: The Enterprise AI Governance Layer as a Control Plane for Trusted Enterprise Intelligence,2026-07-03,S4,excluded at title/abstract screening
+2607.04089,PLACEMEM: Toward a Compute-Aware Memory Plane for Lifelong Agents,2026-07-05,S4,excluded at title/abstract screening
+2607.04617,MRMS: A Multi-Resolution Memory Substrate for Long-Lived AI Agents,2026-07-06,S6,excluded at title/abstract screening
+2607.05189,When Claws Remember but Do Not Tell: Stealthy Memory Injection in Persistent Personal Agents,2026-07-06,S8,excluded at title/abstract screening
+2607.06283,Task Decomposition-Guided Reranking for Adaptive Agent Skill Retrieval,2026-07-07,S2,excluded at title/abstract screening
+2607.09016,SLBench: Evaluating How LLM Agents Follow Logical Relations in Skills,2026-07-10,S12,excluded at title/abstract screening
+2607.10113,Dynamic Agent Skills: A Lifecycle Survey and Taxonomy of Evolving Skill Libraries,2026-07-11,S4,excluded at title/abstract screening
+2607.10539,AI YOU Town: Make Friends and Money with Your Digital Twin,2026-07-12,S11,excluded at title/abstract screening
+2607.10608,The Compliance Trap: Diagnosing How AI Agents Consume Conflicting Memory,2026-07-12,seed,included
+2607.12236,Speculate with Memory: Lossless Acceleration for LLM Agents,2026-07-14,S7,excluded at title/abstract screening
+2607.12406,"Isolation as a First-Class Principle for LLM-Agent System Safety: Concepts, Taxonomy, Challenges and Future Directions",2026-07-14,S8,excluded at title/abstract screening
+2607.13884,Experience Memory Graph: Extracting Reusable Correction Knowledge from Agent Trajectories,2026-07-15,S2,excluded at title/abstract screening
+2607.13987,"Agent Skill Security: Threat Models, Attacks, Defenses, and Evaluation",2026-07-15,S12,excluded at title/abstract screening
+2607.15657,Do Agents Dream of False Memories? Black-box Visual Attacks on Long-term Memory in Multimodal AI Agents,2026-07-17,S8,excluded at title/abstract screening
+2607.16621,From Memory to Skills: Evidence-Grounded Co-Evolution Governance for Long-Horizon LLM Agents,2026-07-18,S5/S12,excluded at title/abstract screening
+2607.16636,PhyAgentOS: A Self-Evolving Operating System for Embodied Agents with Decoupled Cognitive Planning and Physical Execution,2026-07-18,S11,excluded at title/abstract screening
+2607.17038,Reward-Driven LLM Agent Workflows: Synthesizing POMDP Routing and Self-Correction for Autonomous Decision-Making,2026-07-19,S2,excluded at title/abstract screening
+2607.17879,Exploratory and Assimilating Reflection: Reflective Recall Cycle for Long-term Memory,2026-07-20,S5,excluded at title/abstract screening
+2607.20064,PRO-LONG: Programmatic Memory Enables Long-Horizon Reasoning,2026-07-22,S7,excluded at title/abstract screening
+2607.20458,CAMeR: Keyword-Gated Hybrid Activation for Adaptive Memory Retention in LLM Agents,2026-05-15,S6,excluded at title/abstract screening
+2607.21596,FlowEvo: Self-Evolving Agents through the Co-Evolution of Workflows and Executable Skills,2026-04-18,S2,excluded at title/abstract screening
+2607.23504,MemVLN: Episodic and Procedural Memory for Vision-and-Language Navigation,2026-07-26,S1,excluded at title/abstract screening
+2607.26410,Voice Memory for Agentic Speech Recognition,2026-07-29,S6,excluded at title/abstract screening
+2607.26598,Living-Harness Is an Interactive-Agent Evolver,2026-07-29,S7,excluded at title/abstract screening
+2607.26637,"Filesystem-Based Memory for LLM Agents: Organization, Evolution, and Sustainability",2026-07-29,S4,excluded at title/abstract screening
+2607.26643,SkillBoost: A Constrained Exploration-Exploitation Process for Mitigating Skill Overfitting,2026-07-29,S12,excluded at title/abstract screening
+2607.26784,SkillRise: Agentic Reinforcement Learning for Cross-Task Skill Evolution,2026-07-29,S2,excluded at title/abstract screening
+2607.27937,From Scoring to Acting: Outcome-Verified Comparative Self-Distillation for LLM Agents,2026-07-30,S2,excluded at title/abstract screening
+2607.28048,SKILL-KD: Contrastive Skill Distillation for LLM Agents,2026-07-30,S4,excluded at title/abstract screening
+2607.28103,MIND: Lightweight and Effective Memory Injection Defense for LLM Agents via Intent-Aware Information Bottleneck,2026-07-30,S8,excluded at title/abstract screening
+2607.28156,RRM: Experience-Driven Reflective Retrieval Memory for Long-Horizon Multimodal Reasoning,2026-07-30,S5,excluded at title/abstract screening
+2607.28272,"MemHarness: Memory Is Reconstructed, Not Replayed",2026-07-30,S2/S3/S5,included
+2607.28678,ViSAGE: Constructing Self-Correcting Memories for Long-Form Video Understanding,2026-07-29,S3,excluded at title/abstract screening
+2607.28777,Self-Supervised Skill Optimization,2026-07-30,S12,excluded at title/abstract screening
+2607.28942,NeSyFS: A Neuro-symbolic Fast-Slow Thinking Framework for LLM Agent under Partial Observability,2026-07-31,S2,excluded at title/abstract screening
+2607.29167,Memory Provenance Laundering in LLM Agents: A Non-Amplification Firewall for Persistent Memory,2026-07-31,S7,excluded at title/abstract screening
+2608.00426,MAPLE-Guard: Memory-Aware Link Enforcement Against Memory-Link Poisoning in Multi-Agent Systems,2026-08-01,S6,excluded at title/abstract screening
+2608.00718,Adversarial Attacks in Multi-Agent LLM Pipelines: Unveiling Structural Vulnerabilities in Agentic AI Architectures,2026-08-01,S8,excluded at title/abstract screening
+2608.01561,FedWorld: Scope-Aware Federation of Agent World Models,2026-08-03,S3,excluded at title/abstract screening
+2608.01619,When Memory Updates but Behavior Does Not: Repairing Implicit Stale Dependencies in Personalized Agent Responses,2026-08-03,S4,excluded at title/abstract screening
+2608.01637,Salami Attack: Stealthy Collusive Memory Poisoning against OpenClaw,2026-08-03,S8,excluded at title/abstract screening
+2608.01742,MemSIF: From Structured Interactions to Dual-Track Fact Memory for LLM Agents,2026-08-03,S7,excluded at title/abstract screening
+2608.02356,SkillTrace: Traversing a Query-Skill Graph for Composable LLM Agents,2026-08-03,S2,excluded at title/abstract screening
+2608.04289,SafeCommit: Certifying When Memory-Grounded Agents May Safely Act,2026-08-04,S4,excluded at title/abstract screening
+2608.04530,"FocusMem: Factorizing Content, Readout, and Trust in Latent GUI Memory",2026-08-05,S6,excluded at title/abstract screening
+2608.04574,When Memory Lies: An Empirical Study of Spatial Memory Staleness in VLM Agents,2026-08-05,S4,excluded at title/abstract screening
+2608.04746,Caching for the Future: Scrub Jay Episodic Memory Principles for Agent Memory Systems,2026-08-05,S7,excluded at title/abstract screening
+2608.06811,Coupling Planning with Episodic Memory in LLM Agents for Software Issue Resolution,2026-08-07,S7,excluded at title/abstract screening
+2608.07107,MemWM: Memory-Augmented Text-Based World Model,2026-08-07,S2,excluded at title/abstract screening
+2608.07169,Agent Memory Distillation: Empowering Small LLM Agents with Hierarchical Teacher Memory,2026-08-07,S2,excluded at title/abstract screening
+2608.07228,Learning Suffers More Than the Policy Class Under Partial Observability: A Closed-Form Analysis,2026-08-07,S3,excluded at title/abstract screening
+2608.07429,TEPA: Revoking Stale Memories for Conflict-Robust Language Agents,2026-08-07,S4,included
+2608.09248,Emotion2Skill: Model-Internal Emotion Signals for Adaptive Skill Selection and Evolution,2026-08-10,S2,excluded at title/abstract screening
+2608.10494,GeoForge: Non-Parametric Self-Evolving Agents for Earth-Observation Reasoning,2026-08-11,S5,excluded at title/abstract screening
+2608.11248,EvoGraph-Mem: Failure-Aware Editable Graph Memory for Long-Term Language Agents,2026-08-03,S4,excluded at title/abstract screening
+2608.12626,"LLMs Are Not Good Strategists, Yet Memory-Enhanced Agency Boosts Reasoning",2026-08-12,S7,excluded at title/abstract screening
+2608.12847,Beyond Retrieval: Query-Conditioned Reuse of Long-Horizon Agent Trajectories,2026-08-13,S2,included
+2608.13606,MobileMem: Learning from a Year of Mobile Experiences,2026-08-11,S5,excluded at title/abstract screening
+2608.18177,Towards Reversible Forgetting: Managing Obsolete Knowledge in Continual Enterprise AI Agents,2026-08-18,S3,excluded at title/abstract screening
+2608.19029,Adaptive Memory and Reflection Multi-Agent System for Medical Question Answering,2026-08-19,S5,excluded at title/abstract screening
+2608.20631,Weighted Memory Tree: Remembering What Matters for Long-Horizon LLM Agents,2026-08-21,S8,excluded at title/abstract screening
+2608.21964,Repo2Skill-Evo: Repository Skills Go Stale in Silence,2026-08-22,S4,included
+2608.22215,Dual-Layer Agentic Memory with Fast Write Routing and Slow Consolidation,2026-08-23,S6,excluded at title/abstract screening
+2608.22339,When Not to Imitate: Boundary-Aware Skill Memory for Reliable Tool-Use LLM Agents,2026-08-23,S2/S12,included
+2608.22610,Coalition-Aware Skill Reliability for Self-Evolving Agents,2026-08-23,S2,excluded at title/abstract screening
+2608.25500,CaSKG: Counterfactual-Causal Skill Graphs for Scalable Agent Skill Retrieval,2026-08-26,S2,excluded at title/abstract screening
+2608.25553,When Stale Constraints Go Unchecked: Budgeted Verification Failures in Inherited Agent Memory,2026-08-26,S4,excluded at title/abstract screening
+2608.29016,Towards Fully Automated Medical Imaging Code Generation via Validation-based Context Engineering,2026-08-29,S3,excluded at title/abstract screening
+2608.29606,Agent Zero Memory: Provenance-Aware Long-Term Memory for LLM Agents,2026-08-30,S6/S7,excluded at title/abstract screening
+2608.30177,Understanding Stage-Wise Utility-Risk Trade-offs in LLM Agent Memory,2026-08-31,S8,excluded at title/abstract screening
+2608.30760,PRACTICE: From Experience to Expertise in Self-Evolving Embodied Agents,2026-08-31,S4,excluded at title/abstract screening
+2608.31100,S3Gym: Can LLMs Turn Self-Testing and Self-Judging into Self-Improvement?,2026-08-31,S3,excluded at title/abstract screening
+2609.00103,Good Memory Has ECC: Evaluating the Memory of Vision-Language Models Beyond Accuracy,2026-08-31,S6,excluded at title/abstract screening
+2609.00237,Learning What to Retain: Gated-Memory Routing for Efficient Collaboration in Multi-Agent LLM Systems,2026-08-31,S6,excluded at title/abstract screening
+2609.00243,Invalidation Contracts for Cross-Episode Agent Memory,2026-08-31,seed,included
+2609.00523,Transferable End-to-End Optimization for Indirect Long-Term Memory Poisoning in LLM Agents,2026-09-01,S8,excluded at title/abstract screening
+2609.01836,Agent Memory Is a Surface for Endogenous Authorization Laundering,2026-09-01,S3/S7,excluded at title/abstract screening
+2609.01852,The Memory Trust Gap: Reliance on Stale Evidence Across Model Scales in LLM Agents,2026-09-01,S4,excluded at title/abstract screening
+2609.03619,Remember and Reweight: Enhancing Multi-Agent Debate with Experience Memory and Confidence Estimation,2026-09-03,S5,excluded at title/abstract screening
+2609.03871,Bioinfoysis Technical Report,2026-09-03,S4,excluded at title/abstract screening
+2609.04865,CoSkill: Joint Reinforcement Learning of Reasoning and Meta-Skill Agents for Hierarchical Skill Evolution,2026-09-04,S2,excluded at title/abstract screening
+2609.05019,TROVE: Adaptive Agent Skill Orchestration via Trace-Grounded Route Validation and Editing,2026-09-04,S4,excluded at title/abstract screening
+2609.05232,Substrate-Aware AI Agents: Execution Context as a First-Class Input,2026-09-04,S9,excluded at title/abstract screening
+2609.05261,Trace2Tower: Transition-Aware EigenTrace Induction of Multi-Level Skills for LLM Agents,2026-09-04,S2/S4,excluded at title/abstract screening
+2609.07255,SkillAlign: Aligning Skill Interfaces for LLM-based Agents,2026-09-07,S2,included
+2609.08273,MemForest: Efficient Agent Memory Management via EventTree Partitioning and Progressive Merging,2026-09-08,S5,excluded at title/abstract screening
+2609.11225,Harness Robotic OS: A Unified Embodied-Agent Runtime for Closed-Loop Quadruped Inspection,2026-09-10,S11,excluded at title/abstract screening
+2609.13889,When Malicious Instructions Persist: Persistent Memory Poisoning Attack on Harness-Based Agents,2026-09-12,S8,excluded at title/abstract screening
+2609.15009,CoMem: Collective-Individual Memory Synergy for Evolutionary Multi-Agent Systems,2026-09-14,S2,excluded at title/abstract screening
+2609.17648,Trust propagation and structural containment in Multi-agent LLM pipelines,2026-09-15,S8,excluded at title/abstract screening
+2609.17653,"Reflect, Revise, Reuse: Training-Free Skill Evolution for GUI Agents",2026-09-15,S4,excluded at title/abstract screening
+2609.22538,FRAMES: Failure Recovery And Monitoring of Embodied Skills for Humanoid Loco-Manipulation,2026-09-18,S4,excluded at title/abstract screening
+2609.25054,MoM: Memory of Memory,2026-09-07,S4,excluded at title/abstract screening
+2609.27067,ChipMEM: Verification-Grounded Memory for EDA Agents,2026-09-22,S1,excluded at title/abstract screening
+2609.27175,Self-Evolving Multimedia Verification through Memory Consolidation of Contestation Experiences,2026-09-23,S3,excluded at title/abstract screening
+2609.27334,Just-in-Time Memory: Learning to Curate Task-Adaptive Memory for LLM Agents,2026-09-23,S2,included
+2609.27612,RegenHarness: A Robot Agent Harness with Evidence-Gated Recursive Self-Improvement,2026-09-23,S11,excluded at title/abstract screening
+2609.28771,Agent Memory with Episodic Retrieval for Financial Decision-Making,2026-09-23,S5,excluded at title/abstract screening
+2609.29804,REAT: A Reflective Experience-Augmented Tutoring Framework for Multi-turn Mathematical Instruction,2026-09-24,S5,excluded at title/abstract screening
+2609.30289,Not All Memories Are Equal: Hierarchical Collaborative Memory for Validity-Aware Retrieval in LLM Agents,2026-09-09,S5,excluded at title/abstract screening
+2609.31760,What Stops Recursive Self-Improvement in Robotics? Lessons from 123 Rounds of Agentic Skill Discovery,2026-09-23,S3,excluded at title/abstract screening
+2609.31937,"VReAct: Verification as an Architectural Layer for LLM Agents: A V-Model Design, and a Pilot Study of Its Deterministic Core",2026-09-25,S6,excluded at title/abstract screening
+2609.32192,CoMemBench: Benchmarking Collaborative Memory Boundaries across Multi-Agent Workflow Topologies,2026-09-26,S4,excluded at title/abstract screening
+2609.32521,MemAgent: Learning to Manage Heterogeneous Memory Providers for LLM Agents,2026-09-26,S6,excluded at title/abstract screening
+2609.32569,OmniSmartHome: A Multimodal Reasoning Benchmark for Smart-Home Agents,2026-09-26,S1,excluded at title/abstract screening
+2609.32993,X-Tree: Tokenizing Reusable Experience for Efficient Agent Generalization,2026-09-26,S2,excluded at title/abstract screening
+2609.33244,ActiveMem: Dynamic Latent Memory Trees for Long-Horizon Agents,2026-09-27,S5,excluded at title/abstract screening
+2609.33517,TRACE: Governing Memory Validity in Evolving Multi-Agent Systems,2026-09-27,S4,excluded at title/abstract screening
+2609.34134,StateGuard: Analytical-State Management with Validity-Aware Intervention for Long-Horizon Data Agents,2026-09-28,S3,excluded at title/abstract screening
+2609.34633,GenMem: Generative Symbolic Memory for Self-Evolving Harness,2026-09-28,S2,excluded at title/abstract screening
+2609.34886,Fewer Assumptions by Design: A Reusable Skill for LLM-Assisted Verus Verification,2026-09-28,S4,excluded at title/abstract screening
+2609.34988,The Right Lesson at the Right Step: Deriving Control Updates for Self-Evolving Agents,2026-09-28,S2,excluded at title/abstract screening
+2609.35568,From Experience to Expertise: Adoption-Aware Memory Learning for Data-Scarce NPU Kernel Synthesis,2026-09-28,S6,excluded at title/abstract screening
+2609.35808,When Successful Memories Mislead Embodied Agents:Memory Adaption For Task-Conditioned Execution,2026-09-20,S2,included
+2609.36642,PR-OPD: Privileged Representation On-policy Self-Distillation for Agentic Reinforcement Learning,2026-09-29,S2,excluded at title/abstract screening
+2609.36746,EASE: Behavior-Adaptive Skill Curation for Self-Evolving Agents,2026-09-29,S2,excluded at title/abstract screening
+2609.37522,Graph-Conditioned On-Policy Agent Distillation from Off-the-Shelf Teachers,2026-09-29,S2,excluded at title/abstract screening
+2609.39284,EngramBench: A Capability-Grounded Benchmark for Skill-Evolution Harnesses,2026-09-30,S1,excluded at title/abstract screening
+2609.39382,SkillFM: Generating Skills for LLM Agents via Latent Flow Matching,2026-09-30,S2,excluded at title/abstract screening
+2610.00238,CAVE-Mem: Boundary-Aware Experience Validation for Memory Search,2026-09-23,S6,excluded at title/abstract screening
+2610.00704,SkillSpec: Consensus-Gated Agent Skill Evolution via Representation Specialization,2026-09-30,S1,excluded at title/abstract screening
+2610.01349,PACE: Provenance-Aware Capability Enforcement for Tool-Using LLM Agents,2026-10-01,S9,excluded at title/abstract screening
+2610.02235,"One Distribution, Two Channels: Coverage-Calibrated KV Retention and Compensation",2026-09-28,S13,excluded at title/abstract screening
+2610.02687,Decoupling Memory from Context: Structured Memory for Token-Efficient Test-Time Continual Learning,2026-10-02,S5,excluded at title/abstract screening
+2610.03079,RIFAR: Reliability-Informed and Forgetting-Aware Replay for Continual Robot Learning with World-Action Models,2026-10-02,S11,excluded at title/abstract screening
+2610.04083,"Self-Propagating Misalignment in LLM Agents, and Why Auditing or Disabling Memory Is Not Enough",2026-10-02,S8,excluded at title/abstract screening
+2610.05162,Memadapter: Counterfactual Adaptation Against Memory-induced Sycophancy,2026-10-04,S5,excluded at title/abstract screening
+2610.05303,ASCENT: Online Test-Time Training of Long-Horizon Agents via Self-Distillation of Verified Experience,2026-10-04,S2/S4/S11,excluded at title/abstract screening
+2610.05382,Harness-Search: Guiding Long-Horizon Search through Multi-Agent Coordination,2026-10-04,S3,excluded at title/abstract screening
+2610.05732,PACMI: Provenance-Aware Cascading Memory Invalidation for Long-Term LLM Agents,2026-10-05,S4,excluded at title/abstract screening
+2610.06830,MemPilot: Orchestrating On-Demand Multimodal Memory Curation for LLM Agents,2026-10-05,S6,excluded at title/abstract screening
+2610.06964,"Principles that Guide, Actions that Inform: Agent Evolution via Knowledge Abstraction",2026-10-03,S2/S5,excluded at title/abstract screening
+2610.07258,Lineage-Aware Memory Governance: A Derivation-Gated Framework for Privacy-Preserving Column-Level Access Control in Enterprise AI Agents,2026-10-05,S6,excluded at title/abstract screening
+2610.07376,MemCo: Memory-Centric Collaboration for Generalizing LLM Agents to Unseen Environments,2026-10-05,S7,excluded at title/abstract screening
+2610.08048,DAEDALUS: Bootstrapping Agent Memory from Self-Generated Tasks,2026-10-06,S1,excluded at title/abstract screening
+2610.08951,ASPIRE: Agentic Safety & Prompt Injection Red-teaming Engine,2026-10-06,S10,excluded at title/abstract screening
+2610.09348,Relevance Is Not Sufficiency: What Actually Closes the Evidence Gap in Long-Term Memory QA,2026-10-07,S6,excluded at title/abstract screening
+2610.09832,SkillForge: Co-Evolving Skills and Agents via Dynamic Skill Lifecycles,2026-10-07,S12,excluded at title/abstract screening
+2610.10042,Learning to Accumulate Knowledge with Mutual Information,2026-10-07,S2,excluded at title/abstract screening
+2610.10071,HGP:An on-device personalized agent memory via hybrid graph storage,2026-10-07,S1,excluded at title/abstract screening
+2610.10088,SkillSandbox: Skill Verification via Dynamic Scenario Synthesis,2026-10-07,S2,excluded at title/abstract screening
+2610.10164,UniSkill: Learning Actor-Aligned Skill Proposals for an Evolving Policy,2026-10-07,S2,excluded at title/abstract screening
+2610.10183,VideoEvolve: Co-Evolving Memory and Retrieval for Long Video Understanding,2026-10-07,S5,excluded at title/abstract screening
+2610.10265,"Stale, Misattributed, or Late: Where Personal Memory Fails Before Generation",2026-10-07,S4,excluded at title/abstract screening
+2610.11781,Skill-V: Verifiable Self-Evolving Skill Library for Interactive Agents,2026-10-08,S2/S11,excluded at title/abstract screening
+2610.12789,EvoBelief: Falsifiable World Models for Self-Improving LLM Agents,2026-10-08,S11,excluded at title/abstract screening
+2610.13267,Forgetting is Not Always Bad: A Neuro-Inspired Memory Repair Mechanism for Poisoned LLM Agents,2026-10-09,S3,excluded at title/abstract screening
+2610.14877,Beyond Outcome Feedback: Trajectory-Quality-Guided Experience-based Learning,2026-10-10,S2,excluded at title/abstract screening
+2610.15208,PANINI-DR: Controlled Deep Research through Generative Semantic Workspaces,2026-10-10,S3,excluded at title/abstract screening
+2610.16414,Purpose IR: Compiling User Purpose for Privacy-Preserving Agent Workflow State,2026-10-12,S9,excluded at title/abstract screening
+2610.17544,Many Steps into One: Reasoning Contraction and the Limits of Safe Memory Reuse for LLM Agents,2026-10-13,S4,included
+2610.19381,EvoWeave: Composing Reusable Agent Experience through Operation Level Graphs,2026-10-14,S2,excluded at title/abstract screening
+2610.19386,STRATA: Self-Maintaining Structured Experience Graphs for Self-Evolving Language Agents,2026-10-14,S2/S3,excluded at title/abstract screening
+2610.20845,"Evolving Together, Failing Apart: The Skill-Policy Co-evolution Trap in Self-Improving Agents",2026-10-14,S4,excluded at title/abstract screening
+2610.21170,MemScope: Evolving Agent Memory Architectures through Localized Code Repair,2026-10-15,S11,excluded at title/abstract screening
+2610.23266,Beyond Marginal Influence: Interaction-Aware Memory Selection for LLM Agents,2026-10-16,S6,excluded at title/abstract screening
+2610.23598,RL-Guided Temporal Localization for Dual-Channel Retrieval in Long-Horizon Agent Memory,2026-10-16,S7,excluded at title/abstract screening
+2610.23812,Learning Personalized Memory Gating from Delayed One-Sided Feedback,2026-10-16,S6,excluded at title/abstract screening
+2610.24032,Visual Causal-chain Bookmarking: Retrieval-Weighted Credit Assignment for Reinforcement Learning from Delayed Reward,2026-10-16,S7,excluded at title/abstract screening
+2610.24767,DialogMem: Evaluating Dialogue-Grounded Embodied Memory in 3D Environments,2026-10-17,S5,excluded at title/abstract screening
+2610.24955,MemPrice: Online Memory Allocation via Adaptive Pricing for Long-Horizon Agents,2026-10-18,S2,excluded at title/abstract screening
+2610.25092,Conformal Prediction-Enabled Sequence-level Policy Optimization for Reasoning Language Models,2026-10-18,S11,excluded at title/abstract screening
+2610.25114,"Compile Once, Run Cheap: Frozen, Portable Skills for Embodied Agents, and What Recursive Self-Improvement Adds",2026-10-18,S11,excluded at title/abstract screening
+2610.25119,Memory as Belief: Bayesian Evolution of Memory for Self-Evolving LLM Agents,2026-10-18,S5,excluded at title/abstract screening
+2610.25123,Memories That Outlive Their Reasons: Dependency-Tethered Memory for Tool-Using LLM Agents,2026-10-18,S4,excluded at title/abstract screening
+2610.25790,CoMem: Learning to Anticipate Failures from Retrieved Experience,2026-10-19,S5,excluded at title/abstract screening
+2610.25858,Are Self-Evolving Agents Continual Learners?,2026-10-19,S2,included
+2610.26453,Learning What to Remember: Resource-Efficient Self-Improvement for Lifelong Agents,2026-10-19,S5,excluded at title/abstract screening
+2610.26995,SPEM: Structure-Aware Procedural Memory for Efficient Skill Use in LLM Agents,2026-10-19,S1/S2,excluded at title/abstract screening
+2610.28987,PerMIT: Securing Persistent Memory for LLM Agents via Machine-Checked Integrity Theorems and Scalable Community Trust,2026-10-20,S6,excluded at title/abstract screening
+2610.31446,When Is a Memory Safe Enough to Act On? Action-Conditioned Verification for Long-Lived Agents,2026-10-22,S6,included
+2610.32295,Lifelong Context Adaptation through Bidirectional Memory-Skill Learning,2026-10-23,S2,excluded at title/abstract screening
+2610.32578,Lessons Outlive Their Failures: A Case Study of Rules for AI Coding Agents,2026-10-23,S4,excluded at title/abstract screening
+2610.33128,Navigating Epistemic Parity in LLM Agents: A Benchmark for Cross-Source Conflict Resolution Between Memory and Procedural Skills,2026-10-23,S7,excluded at title/abstract screening
+2610.33539,CoEvolve: Counterfactual-Guided Co-Evolution of Memory and Collaboration in Multi-Agent Systems,2026-10-24,S2,excluded at title/abstract screening
+2610.34073,Memory Tax: Dissecting the Net Value of Agent Memory,2026-10-25,seed,included
+2610.34724,Harness-Model Collaboration for Long-Horizon Continual Learning,2026-10-26,S5,excluded at title/abstract screening
+2610.34977,Adaptive Memory Index Evolution for Agents,2026-10-26,S5,excluded at title/abstract screening
+2610.35966,EMMA: Structured Episodic Memory for Multi-Agent Workflow Synthesis,2026-10-25,S7,excluded at title/abstract screening
+2610.38332,MUSE: Multi-Level Memory with Selective Runtime Injection for Scientific Coding Agents,2026-10-28,S6,excluded at title/abstract screening
+2610.38902,HEDGE: Gated Hypergraph Memory for Scalable Multi-Agent Debate,2026-10-28,S6,excluded at title/abstract screening
+2610.39508,Compile Away Uncertainty: Self-Evolving Agent Skills via Programmatic Compilation,2026-10-29,S12,excluded at title/abstract screening
+2610.41143,TalentRL: Strategy-Guided Reinforcement Learning for Hierarchical Skill Routing,2026-10-30,S1/S2,excluded at title/abstract screening
+2610.41378,Ask on Demand: Targeted Peer Communication for Parallel Agentic Systems,2026-10-30,S2,excluded at title/abstract screening
+2610.41563,ORION: An Outcome-Driven LLM Advisor for RL-Based Multi-Domain 6G Slice Placement,2026-10-30,S7,excluded at title/abstract screening
+2611.00051,TenonAgent: Virtualizing Execution Residency for Memory-Oversubscribed LLM Agents,2026-10-11,S6,excluded at title/abstract screening
+2611.01115,CompSkill: Compiling Execution Experience for Skill Retrieval,2026-10-31,S11,excluded at title/abstract screening
+2611.01145,CivicBench: A Benchmark and Memory Framework for Web-Based Civic Data Analytics,2026-10-31,S9,excluded at title/abstract screening
+2611.01386,Learning by Doing: Autonomously Compiling and Curating Agent Skills from Verified Traces,2026-11-01,S1/S2/S7/S11,excluded at title/abstract screening
+2611.03005,BLPO: Beyond-Local Policy Optimization for Long-Horizon LLM Agents,2026-11-02,S2,excluded at title/abstract screening
+2611.03743,EvoMemState: Evolving Memory State for Personal Agents,2026-11-02,S5,excluded at title/abstract screening
+2611.04003,WASP-Mem: Let Agent Organize Procedural Memory. Human Spend Effort on Diagnosis,2026-11-02,S1,excluded at title/abstract screening
+2611.04196,DoGNAVY-Exploit: Harnessing Parallel Open-Weight Agents for Stage-Aware Vulnerability Exploitation,2026-11-03,S7,excluded at title/abstract screening
+2611.04315,Drift No More: Spectral Locking for Long-Horizon Open-Weight Multi-Agent AI,2026-11-03,S11,excluded at title/abstract screening
+2611.05155,Asynchronous Reasoning and Control for Efficient Robot Manipulation,2026-11-03,S4,excluded at title/abstract screening
+2611.05313,MDSKILL: Learning to Internalize Skill Memory through Multi-View Distillation for Efficient Dynamic Agent Self-Evolution,2026-11-03,S2,excluded at title/abstract screening
+2611.05445,LIBRA: Programmatic Induction of Executable Tool Libraries,2026-11-03,S2,excluded at title/abstract screening
+2611.07554,The Memory Trap: Language Agents Overgeneralize from Benign Interactions,2026-11-05,S4,excluded at title/abstract screening
+2611.09721,MemoryDojo: Benchmarking Poisoning Through LLM Agent Memory,2026-11-06,S8,excluded at title/abstract screening
+2611.10382,From Reflection to Co-Evolution: Self-Evolving Agents with Locally Verified Memory,2026-11-07,S2,excluded at title/abstract screening
+2611.10683,TransMem: Transition-Aware Retrieval for Evolving Personal Memory,2026-11-07,S5,excluded at title/abstract screening
+2611.11348,Separation of Skilling Context for Standard Operating Procedure-based Agents,2026-11-08,S4,excluded at title/abstract screening
+2611.12068,MIRIX-2.0: Multi-Agent Memory System,2026-11-09,S1/S2,excluded at title/abstract screening
+2611.12872,HiVe-Mem: Interleaving Horizontal Memory Expansion and Vertical Evidence Composition for Multimodal Agents,2026-11-09,S5,excluded at title/abstract screening
+2611.13696,On Private Knowledge Retrieval and Private Inference for secure multi-agent systems,2026-11-10,S8,excluded at title/abstract screening
+2611.14326,When Should Agents Remember? Falsification-Gated Self-Evolution for LLM Agents,2026-11-10,S7,excluded at title/abstract screening
+2611.14949,RSI-PDEbench: A Benchmark for Self-Improving Agents in PDE Solving,2026-11-11,S7,excluded at title/abstract screening
+2611.15600,MemCredit: From Relevance to Utility for Decision-Time Memory in Long-Horizon Web Agents,2026-11-11,S6,included
+2611.15729,"DISCERN: Preserve at Write, Resolve at Read for Persistent LLM-Agent Memory",2026-11-11,S6,excluded at title/abstract screening
+2611.17007,Skill Adapter: Personalized Modification and Online Routing of General-Purpose Skills,2026-11-12,S2/S12,excluded at title/abstract screening
+2611.19274,HospitalBench: Diagnosing Where and Why Embodied Agents Fail on Long Hospital Task Chains,2026-11-14,S11,excluded at title/abstract screening
+2611.19933,"SAGE-VQA: A Training-Free, Self-Evolving Agentic Framework with Grounded Evidence for Knowledge-Based Visual Question Answering",2026-11-15,S1,excluded at title/abstract screening
+2611.21259,Evaluating Authorization and Trust Boundaries in Agentic Orchestration Frameworks,2026-11-16,S4/S8,excluded at title/abstract screening
+2611.22017,"How Do We Cross the Boundary of Human Knowledge? SkillBuffBench, a Benchmark for Skill-Augmented AI Agents",2026-11-17,S4,excluded at title/abstract screening
+2611.22102,EvoDisco: Strategy Discovery for Evolving Agent Memory,2026-11-17,S2,excluded at title/abstract screening
+2611.22525,When Agent Skills Go Stale: Runtime Behavior and Selective Maintenance in Evolving Environments,2026-11-17,S4,included
+2611.23346,Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness,2026-11-17,S7,excluded at title/abstract screening
+2611.23588,ARISE: Practical Self-Evolving Memory for Accurate and Cost-Efficient Enterprise Agents,2026-11-17,S7,excluded at title/abstract screening
+2611.25583,DriftGuard: Online Memory-Drift Detection via Causal Attribution for LLM Agents,2026-11-19,S3,included
+2611.26910,"AstronautBench: Measuring Agent Self-Improvement Across Episodes Through Knowledge, Evidence, and Progress",2026-11-19,S7,excluded at title/abstract screening
+2611.27294,HookEvo: A Framework for Coordinated Plugin Evolution on Hook-Enabled Agent Runtimes,2026-11-20,S11,excluded at title/abstract screening
+2611.28907,STRIDE: Strategy-to-Tactics Retrieval-Guided Skill Disclosure and Evolution for Agentic Reinforcement Learning,2026-11-21,S2,excluded at title/abstract screening
+2611.31307,When Successful Collaboration Becomes an Attack Surface: Insider Memory Poisoning in Multi-Agent Systems,2026-11-22,S8,excluded at title/abstract screening
+2611.32245,"VLAs Execute, Code Recovers: 3D Skill Envelopes Bridge the Compositional Gap in Agentic Manipulation",2026-11-24,S12,excluded at title/abstract screening
+2611.33005,Leto: Utility-Centric Agent Memory,2026-11-24,S6,excluded at title/abstract screening
+2611.33184,Semantic Density Does Not Predict Agent-Memory Collapse,2026-10-28,S2,included
+2611.33612,"Failure Broadens, Success Sharpens: Continual Adaptation of Tool-Use Agents Across Diverse Tasks with Dual-Polarity Memory",2026-11-25,S1,excluded at title/abstract screening
+2611.33964,Embodied-VGGT: Preserving Reliable Local Geometry for Long-Sequence Reconstruction,2026-11-25,S11,excluded at title/abstract screening
+2611.35621,EvoMoSkill: Evolving a Mixture-of-Skills for LLM Agents,2026-11-26,S12,excluded at title/abstract screening
+2611.35645,LongBusBench: Benchmarking LLM Agents for Long-Horizon Bus Control,2026-11-26,S1/S7,excluded at title/abstract screening
+2611.36802,Self-Regression-Test: Persistent Behavioral Contracts for Skill-Evolving Agents,2026-11-27,seed,included
+2611.36935,G-Skill: Graph-Grounded Skill Evolution for Agentic Reinforcement Learning,2026-11-27,S2,excluded at title/abstract screening
+2611.39321,Preview-Guided Memory: Learning to Reread for Long-Context Reasoning,2026-11-29,S7,excluded at title/abstract screening
+2611.39755,Multi-Agent System for Orchestrating Retrieval and Multimodal Reasoning in Cloud Environments,2026-11-29,S5,excluded at title/abstract screening
+2611.40585,When Nothing Announces the Change: Derivation-Certificate Memory under Silent Environment Drift,2026-11-30,S4,excluded at title/abstract screening
+2611.41270,WMem: Learning to Remember by Modeling Memory Dynamics with World Models,2026-11-30,S7,excluded at title/abstract screening
+2611.41382,Deterministic Conflict Resolution for Shared Memory in Multi-Agent LLM Systems,2026-11-30,S6,excluded at title/abstract screening
+2612.01258,"MOV-Evol: Evolving Procedural Memory for Agents Through Maturation, Orchestration, and Valuation",2026-12-01,S11,included
+2612.01586,PRISM: Persistent Recursive Implicit Stream Memory for Gaming VLA,2026-12-01,S6,excluded at title/abstract screening
+2612.03740,DUNE: Keeping Derived Memories Consistent with Changing Facts,2026-12-02,S1,excluded at title/abstract screening
+2612.04847,"Prompt Injection as a Systemic Vulnerability in LLM-Based Tools: Threat Models, Empirical Analysis, and Mitigation Strategies",2026-12-03,S8,excluded at title/abstract screening
+2612.06375,Nomi-Mem: Hippocampus-Neocortex-Inspired Sparse-Dense Memory Self-Organization for LLM Agents,2026-12-03,S7,excluded at title/abstract screening
+2612.07009,Being Before Seeing: Persistent Video Worlds on Geometric Scaffolds,2026-12-04,S11,excluded at title/abstract screening
+2612.07398,Rethinking Agent Skill Orchestration: Do we Need to Compile Skills Before Each Execution?,2026-12-04,S2,excluded at title/abstract screening
+2612.08291,"When to Write, Revise, and Retire: Asset Lifecycle Management for LLM Agents",2026-12-04,S2,excluded at title/abstract screening
+2612.08363,Threshold-able Hybrid Search on Metadata and Text with Applications to Agentic Memory Stores in Security,2026-12-04,S6,excluded at title/abstract screening
+2612.08466,BadCoEvo: Backdooring Skill-Policy Co-Evolving Agents via Environment Interface Manipulation,2026-12-05,S2,excluded at title/abstract screening
+2612.08595,Mixed-Initiative Hierarchical Robot Control with Procedural Memory,2026-12-05,S1,excluded at title/abstract screening
+2612.08993,When Not to Exploit: LLM Poker Agents with Hierarchical Opponent Memory and Confidence Gates,2026-12-05,S6,excluded at title/abstract screening
+2612.11614,When Knowledge Goes Stale: Evaluating and Repairing Externalized Knowledge in GUI Agents under Environment Drift,2026-12-07,S4,included
+2612.15525,SwiftMem: Towards Lightweight and Efficient Memory for LLM Agents,2026-08-26,S5,excluded at title/abstract screening
+2612.16358,Evidence-Driven Active Diagnosis and Trustworthy Causal Experience Reuse for Failure Recovery in CFD Agents,2026-12-10,S3,excluded at title/abstract screening
+2612.16400,B-MEM: Belief-Grounded Procedural Knowledge Use for LLM Agents,2026-12-10,S2/S5,included
+2612.16954,WindSage: An Agentic Sequential Expert Fusion Framework for Wind Power Forecasting under Extreme Weather,2026-12-10,S5,excluded at title/abstract screening
+2612.17171,ASSAY: Testing Harness Edits Where the Agent Fails,2026-12-10,S2,excluded at title/abstract screening
+2612.19718,SARA: Stepwise Advisory Agent with Counterfactual Repair Augmentation,2026-12-12,S2,excluded at title/abstract screening
+2612.21549,A Controlled Evaluation of Memory Architectures for Embodied Long-Horizon Planning,2026-12-14,S1,excluded at title/abstract screening
+2612.23090,PACE: Progress-Aware Curriculum from Execution Feedback for Agentic Reinforcement Learning,2026-12-14,S11,excluded at title/abstract screening
+2612.23799,In-Context Skill Libraries (ICSL): A Framework Study for Training-Free Skill Learning from Raw Experiences,2026-12-15,S2,excluded at title/abstract screening
+2612.24730,T$^2$-Cache: Selective Procedural Memory Intervention for Search Agents,2026-12-15,S6,included
+2612.25122,RoboRSIBench: Benchmarking Recursive Self-Improvement in Embodied Agents,2026-12-15,S11,excluded at title/abstract screening
+2612.27839,VERGE-Mem: Counterfactual Policy Learning for Action-Conditioned Memory Intervention,2026-12-17,S2/S6,included
+2612.29081,From Relevance to Decision Value: Low-Overhead Trajectory-Grounded Memory Valuation and Selection for LLM Agents,2026-12-17,S6,included
+2612.30173,AstraBrain-Agent: Real-Time Agentic Robotics for Concurrent Human Interaction and Standing Roles,2026-12-18,S4,excluded at title/abstract screening
+2612.33999,Which Memories Are Worth Consolidating? Selective Memory Consolidation for Language Model Agents,2026-12-21,S2,excluded at title/abstract screening
