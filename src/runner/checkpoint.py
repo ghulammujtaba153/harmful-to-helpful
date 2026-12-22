@@ -264,7 +264,7 @@ class CheckpointSync:
             try:
                 self.backend.upload(self.run_name, self.run_dir)
                 self._last_push = self.clock()
-                log.info("checkpoint pushed (%s)", reason)
+                log.info("checkpoint synced (%s)", reason)
                 return True
             except Exception as e:  # noqa: BLE001
                 delay = self.base_delay_s * 2**attempt

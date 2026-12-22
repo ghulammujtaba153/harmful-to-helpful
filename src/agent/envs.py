@@ -136,12 +136,19 @@ class AlfWorldEnv:
         self.max_steps = max_steps
         self.data_dir = data_dir or os.environ.get("ALFWORLD_DATA") or os.path.expanduser("~/.cache/alfworld")
         self._env = None
+        self._root_cache: str | None = None
 
     def _root(self) -> str:
-        """The tw-pddl zip may unpack as json_2.1.1/ or json_2.1.2/; use whichever has games."""
+        """The tw-pddl zip may unpack as json_2.1.1/ or json_2.1.2/; use whichever has games.
+
+        Found once and cached: it scans the whole data folder, and it is called per game.
+        """
+        if self._root_cache:
+            return self._root_cache
         for name in ("json_2.1.1", "json_2.1.2"):
             root = os.path.join(self.data_dir, name)
-            if glob.glob(os.path.join(root, "*", "*", "*", "game.tw-pddl")):
+            if next(glob.iglob(os.path.join(root, "*", "*", "*", "game.tw-pddl")), None):
+                self._root_cache = root
                 return root
         raise FileNotFoundError(f"no ALFWorld game.tw-pddl files under {self.data_dir}; "
                                 "run `python -m agent.alfworld_data`")
