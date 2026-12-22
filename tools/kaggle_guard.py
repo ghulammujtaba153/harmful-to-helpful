@@ -16,8 +16,10 @@ def classify(status_output: str, returncode: int) -> str:
     """'busy', 'idle' or 'missing' from `kaggle kernels status` output."""
     text = status_output.lower()
     if returncode != 0:
-        if "404" in text or "not found" in text:
-            return "missing"  # first push of this kernel
+        # First push of this kernel. Newer CLIs report a missing kernel as a denied
+        # 'kernels.get' ("Either no notebook has this slug or ..."), not as a 404.
+        if any(s in text for s in ("404", "not found", "no notebook has this slug", "'kernels.get' was denied")):
+            return "missing"
         raise RuntimeError(f"cannot read kernel status: {status_output.strip()}")
     # e.g. 'saminaakbar/memp-runner has status "KernelWorkerStatus.RUNNING"'
     status = text.rsplit("status", 1)[-1]

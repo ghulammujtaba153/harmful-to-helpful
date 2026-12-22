@@ -49,6 +49,8 @@ def test_notebook_holds_no_secret(tmp_path):
     ('saminaakbar/memp-runner has status "KernelWorkerStatus.COMPLETE"', 0, "idle"),
     ('saminaakbar/memp-runner has status "KernelWorkerStatus.ERROR"', 0, "idle"),
     ("404 Client Error: Not Found", 1, "missing"),
+    ("Cannot access kernel 'saminaakbar/memp-runner' (Permission 'kernels.get' was denied). "
+     "Either no notebook has this slug or your account may not see it.", 1, "missing"),
 ])
 def test_guard_classify(out, rc, want):
     assert classify(out, rc) == want
