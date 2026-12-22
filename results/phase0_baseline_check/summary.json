@@ -1,0 +1,111 @@
+{
+  "run_dir": "build\\kout\\runs\\phase0_baseline_check",
+  "episodes": 20,
+  "successes": 10,
+  "success_rate": 0.5,
+  "success_wilson95": [
+    0.2992949144298199,
+    0.7007050855701801
+  ],
+  "mean_steps": 33.35,
+  "mean_steps_success": 16.7,
+  "rejected_action_rate": 0.3793103448275862,
+  "total_steps": 667,
+  "tokens_per_episode": 35640.5,
+  "wall_s_per_episode": 102.7654,
+  "wall_s_total_episodes": 2055.308,
+  "by_task_type": {
+    "look_at_obj_in_light": {
+      "n": 4,
+      "success": 1,
+      "mean_invalid_rate": 0.5139393939393939
+    },
+    "pick_and_place_simple": {
+      "n": 4,
+      "success": 3,
+      "mean_invalid_rate": 0.26202380952380955
+    },
+    "pick_clean_then_place_in_recep": {
+      "n": 3,
+      "success": 2,
+      "mean_invalid_rate": 0.042539682539682544
+    },
+    "pick_cool_then_place_in_recep": {
+      "n": 3,
+      "success": 1,
+      "mean_invalid_rate": 0.4077777777777778
+    },
+    "pick_heat_then_place_in_recep": {
+      "n": 3,
+      "success": 3,
+      "mean_invalid_rate": 0.0
+    },
+    "pick_two_obj_and_place": {
+      "n": 3,
+      "success": 0,
+      "mean_invalid_rate": 0.38000000000000006
+    }
+  },
+  "by_worker": {
+    "http://127.0.0.1:11434/v1": {
+      "n": 7,
+      "wall_s": 1101.7
+    },
+    "http://127.0.0.1:11435/v1": {
+      "n": 13,
+      "wall_s": 953.6
+    }
+  },
+  "parsing": {
+    "steps_without_action_line": 0,
+    "steps_with_invented_observation": 0
+  },
+  "top_rejected_actions": [
+    [
+      "go to fridge 1",
+      21
+    ],
+    [
+      "take alarmclock 2 from shelf 1",
+      21
+    ],
+    [
+      "move alarmclock 1 to desk 1",
+      16
+    ],
+    [
+      "take desklamp from desk 1",
+      16
+    ],
+    [
+      "examine alarmclock 1",
+      12
+    ],
+    [
+      "put alarmclock 1 on desk 1",
+      11
+    ],
+    [
+      "put tomato 3 in/on countertop 1",
+      11
+    ],
+    [
+      "take desklamp 1 from sidetable 2",
+      11
+    ],
+    [
+      "go to desk 1",
+      9
+    ],
+    [
+      "use desklamp on alarmclock 1",
+      9
+    ]
+  ],
+  "git_sha": [
+    "e68d76efdc95a4456691a403f6f9624bdf1ddcf8"
+  ],
+  "model": [
+    "qwen2.5:14b"
+  ]
+}

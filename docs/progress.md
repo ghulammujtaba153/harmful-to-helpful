@@ -22,3 +22,14 @@
 - Parser check: all rejected actions were genuinely not admissible. Bug found: the model sometimes invents "Observation: …/Action: …" turns and the parser took the last Action. Fixed (first Action, `stop: ["\nObservation:"]`), tests updated.
 - Next: 20-game baseline check (`configs/phase0_baseline.yaml`, ~1 GPU-h) with the parser fix; Phase 1 literature review.
 - GPU-hours this week: ~0.4.
+
+## 2026-12-22 (night) — Phase 0 baseline check done
+- v0.4.0 (threads): PARTIAL 0/20 — TextWorld is not thread-safe; run stopped itself after 3 errors. v0.4.1: one worker process per GPU.
+- `phase0_baseline_check` (v0.4.1, git e68d76e): COMPLETE 20/20, archived to HF. Summary: `results/phase0_baseline_check/summary.json` (from `scripts/summarize_run.py`). Pipeline validation only — not a paper result.
+  - success 10/20 = 50.0% (Wilson 95% CI 29.9–70.1%); rejected actions 37.9% of 667 steps; 0 rejected actions were in the admissible list; no parsing failures.
+  - by type: heat 3/3, simple 3/4, clean 2/3, cool 1/3, look 1/4, pick_two 0/3.
+  - speed: both T4s used (11.5 GB each); 20 episodes in 1102 s wall vs 2055 s summed episode time = 1.87× from 2 workers; setup 333 s (was ~610 s).
+- Noted: model sometimes emits old ALFWorld syntax "put X in/on Y" (11×) on its own — the drift theme shows up even with no memory.
+- Gap vs pilot (72.5/67.5%, eval splits, 40 games): different games, prompt has no few-shot examples, 20 games only. Plausible, not a concern for pipeline validity.
+- Phase 0 deliverables: pipeline + resume test ✅, fresh baseline check ✅. Next: Phase 1 literature review.
+- GPU-hours this week: ~0.9.

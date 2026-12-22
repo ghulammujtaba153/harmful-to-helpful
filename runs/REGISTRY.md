@@ -5,4 +5,4 @@ Add a row **before** any run longer than 1 GPU-hour. Never reuse a run name for 
 | Run name | Config | Purpose | Expected GPU-h | Git SHA | Start (UTC) | End (UTC) | Status | Episodes |
 |---|---|---|---|---|---|---|---|---|
 | phase0_smoke_5 | configs/smoke_5.yaml | Kaggle smoke test only (not in paper): 5 stratified train games, no memory | 0.37 measured (22 min session) | e5314b0 | 2026-12-22 08:56 | 2026-12-22 09:17 | COMPLETE | 5/5 |
-| phase0_baseline_check | configs/phase0_baseline.yaml | Pipeline validation only (not in paper): 20 stratified train games, no memory, qwen2.5:14b, 2 workers (1 Ollama per T4) | ~0.5 (est. from smoke run) | – | – | – | started | 0/20 |
+| phase0_baseline_check | configs/phase0_baseline.yaml | Pipeline validation only (not in paper): 20 stratified train games, no memory, qwen2.5:14b, 2 workers (1 Ollama per T4) | 0.40 measured (24 min session) | e68d76e | 2026-12-22 10:37 | 2026-12-22 11:01 | COMPLETE | 20/20 |
