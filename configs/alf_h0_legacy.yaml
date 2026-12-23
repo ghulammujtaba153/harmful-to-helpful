@@ -1,0 +1,45 @@
+# Experiment E2: H0-check, a reproduction of MATE's direction under REAL legacy drift.
+# Memory = E1 bank rewritten into the THOR/MemP wording (`put X in/on Y`); env = current
+# ALFWorld 0.4.2 wording (`move X to Y`). All 134 valid_unseen games (MATE's eval set).
+# Conditions: no memory, raw (legacy actions as written), exact (oracle normalization,
+# MATE-like), mfr (map induced from E1 logs, no labels).
+run_name: alf_h0_legacy_v1
+model:
+  name: qwen2.5:14b
+  server: ollama
+  base_url: http://127.0.0.1:11434/v1
+  base_urls:
+    - http://127.0.0.1:11434/v1
+    - http://127.0.0.1:11435/v1
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 256
+  num_ctx: 16384
+env:
+  type: alfworld
+  max_steps: 50
+drift:
+  env: none
+  seed: 0
+memory:
+  bank: data/banks/alf_train_v1.jsonl
+  grammar: legacy
+  format: trajectory
+  top_k: 1
+  embedder: {type: ollama, model: "nomic-embed-text:v1.5", prefix: "search_query: "}
+mfr:
+  map: data/maps/legacy_s0.json
+splits:
+  unseen:
+    source: test
+    stratify: true
+conditions: [no_memory, raw, exact, mfr]
+seeds: [0]
+checkpoint:
+  backend: hf
+  repo_id: Mujtabaai/memp-checkpoints
+  upload_interval_s: 600
+time_budget_s: 40500
+kaggle:
+  owner: saminaakbar
+  kernel_slug: memp-runner

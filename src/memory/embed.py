@@ -39,12 +39,16 @@ class HashEmbedder:
 
 
 class OllamaEmbedder:
-    def __init__(self, base_url: str, model: str, timeout: float = 120):
+    """`prefix` is prepended to every text (nomic-embed-text requires a task prefix; Memp's
+    retrieval is task-to-task, so keys and queries get the same one)."""
+
+    def __init__(self, base_url: str, model: str, prefix: str = "", timeout: float = 120):
         self.url = base_url.rstrip("/").removesuffix("/v1") + "/api/embed"
-        self.model, self.timeout, self.name = model, timeout, f"ollama:{model}"
+        self.model, self.prefix, self.timeout, self.name = model, prefix, timeout, f"ollama:{model}"
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        r = requests.post(self.url, json={"model": self.model, "input": texts}, timeout=self.timeout)
+        r = requests.post(self.url, json={"model": self.model, "input": [self.prefix + t for t in texts]},
+                          timeout=self.timeout)
         r.raise_for_status()
         return [_norm(v) for v in r.json()["embeddings"]]
 
@@ -54,5 +58,5 @@ def make_embedder(cfg: dict | None):
     if cfg.get("type", "hash") == "hash":
         return HashEmbedder(cfg.get("dim", 512))
     if cfg["type"] == "ollama":
-        return OllamaEmbedder(cfg["base_url"], cfg["model"])
+        return OllamaEmbedder(cfg["base_url"], cfg["model"], prefix=cfg.get("prefix", ""))
     raise ValueError(f"unknown embedder {cfg['type']!r}")

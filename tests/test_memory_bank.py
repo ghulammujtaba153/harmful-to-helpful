@@ -163,3 +163,25 @@ def test_agent_gets_memory_and_logs_stats(bank):
     assert user.startswith("Relevant past experience:\nTask: ") and "> go to" in user
     assert len(out["memory_ids"]) == 2 and out["memory_stats"]["memory_actions"] > 0
     assert out["intervention"] == "repair=none,ground=none"
+
+
+def test_ollama_embedder_request(monkeypatch):
+    from memory import embed
+    sent = {}
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"embeddings": [[3.0, 4.0]] * len(sent["json"]["input"])}
+
+    def post(url, json, timeout):
+        sent.update(url=url, json=json)
+        return R()
+    monkeypatch.setattr(embed.requests, "post", post)
+    e = embed.make_embedder({"type": "ollama", "base_url": "http://h:11434/v1",
+                             "model": "nomic-embed-text:v1.5", "prefix": "search_query: "})
+    assert e.embed(["put a mug in sink"]) == [[0.6, 0.8]]
+    assert sent["url"] == "http://h:11434/api/embed"
+    assert sent["json"]["input"] == ["search_query: put a mug in sink"]
