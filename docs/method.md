@@ -112,6 +112,30 @@ therefore one call per condition, not per episode. The cost is still reported.
   - fraction of memory actions unmapped by MFR;
   - memory length in tokens.
 
+## 4b. Memory bank (implemented 2026-12-23: `src/memory/bank.py`, `conditions.py`, `embed.py`)
+
+Follows Memp (arXiv 2508.06433 §4.2):
+- **Build:** successful no-memory episodes on **train** games only; one memory per game (the
+  shortest successful episode). Rejected steps are removed (their count is kept). Each memory
+  stores task, first observation, think/action/observation steps and the **grammar it was
+  written in** (JSON).
+- **Formats:** `trajectory` (verbatim steps), `script` (one LLM call per memory at build time,
+  cost recorded), `proceduralization` (script + trajectory).
+- **Retrieval:** Memp "Key=Query": cosine similarity between task descriptions, top-k (default
+  1). Embedder is pluggable: a deterministic hashed bag-of-words for tests; the paper's
+  embedding model (served by Ollama) is chosen in `docs/models.md`.
+- **Legacy bank:** `MemoryBank.rendered_in(legacy)` rewrites canonical memories into the
+  THOR/MemP wording by the exact map.
+- **Conditions:** retrieve → repair (none / exact / mfr) → deterministic grounding → text.
+  Actions that cannot be rewritten are dropped together with their observation; counts of
+  unmapped, grounded and dropped actions go into each episode's `memory_stats`.
+- **Leakage:** a bank refuses non-train games; `check_no_leak(eval_games)` and every
+  `prepare()` call fail if an evaluation game (split-independent id) is in the bank.
+- **Known limitation:** MFR infers command templates, not entity renames (F3). Under high
+  drift, MFR leaves renamed entity names in memory text; only exact repair fixes them.
+  Grounding then drops actions on types absent from the room. This is part of what H2
+  measures.
+
 ## 5. Cost accounting
 
 Each episode records extra LLM calls, prompt and completion tokens per component, and

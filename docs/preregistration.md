@@ -75,7 +75,12 @@ and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
   H3 as above; H4 single test.
 - **Exclusions:** none. Crashed episodes are rerun from the deterministic seed. If an episode
   still errors, it counts as a failure and is reported.
-- **Step limit:** 50 for ALFWorld. Temperature 1.0, top_p 1.0 (Phase 0 settings), plus a
+- **Frozen prompts:** ALFWorld prompt hash `63e777ecb1bf` (Phase 0); ScienceWorld prompt hash
+  `e9ef2d9ed7cb` plus valid-list/hint constants `91ada6f9babf` (frozen 2026-12-23 after two 10-game feasibility checks on train variations:
+  templates, up to 100 one-object valid commands, closest valid commands after a rejected
+  command, focus warning; 40 steps, "easy" simplification). `tests/test_frozen.py` fails if
+  either changes; any change goes in the deviations log.
+- **Step limit:** 50 for ALFWorld, 40 for ScienceWorld. Temperature 1.0, top_p 1.0 (Phase 0 settings), plus a
   temperature-0 robustness run on the main comparison.
 - **Sample size:** a power analysis (`scripts/power.py`) using discordant-pair rates from
   Phase 0 and the first tuning runs goes in the experiment plan before Gate 3. If the planned
@@ -85,4 +90,4 @@ and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
 
 | Date | Change | Reason |
 |---|---|---|
-| — | — | — |
+| 2026-12-23 | ScienceWorld prompt designed and frozen after two feasibility runs (train variations only, not paper data) | First prompt: 111 rejected commands and 5 wrong-focus failures out of 10 games |

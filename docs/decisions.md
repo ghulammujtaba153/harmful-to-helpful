@@ -28,3 +28,7 @@
   EAAI. The method and experiments do not depend on it.
 - **Open item:** the full reading of ≥30 papers (9 done) continues alongside Phase 3; it does
   not block design work.
+
+## 2026-12-23 — ScienceWorld prompt frozen (human: "yes freeze it")
+- The ScienceWorld prompt (hash `e9ef2d9ed7cb`, run `phase3_sciworld_feasibility_v2`) is the protocol. No more tuning on training games. Recorded in the preregistration (§4 and the deviations log); `tests/test_frozen.py` guards it.
+- ScienceWorld task types are chosen at Gate 3 from a larger no-memory baseline (types with near-zero no-memory success give no room to measure help or harm).

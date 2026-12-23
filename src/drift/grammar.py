@@ -128,6 +128,12 @@ class Grammar:
             text = re.sub(rf"\b{re.escape(src)}\b", dst, text)
         return text
 
+    def canonical_text(self, text: str) -> str:
+        """Inverse of render_text: drifted entity names in free text back to canonical."""
+        for src, dst in sorted(self.entity_map.items(), key=lambda kv: -len(kv[1])):
+            text = re.sub(rf"\b{re.escape(dst)}\b", src, text)
+        return text
+
     # -- commands -------------------------------------------------------------------------
     def split(self, canonical: str) -> tuple[str, dict[str, str]] | None:
         """Canonical command -> (template id, slot fills) or None."""

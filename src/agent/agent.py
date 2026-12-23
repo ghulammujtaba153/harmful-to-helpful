@@ -42,6 +42,11 @@ PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest
 SCIWORLD_PROMPT_HASH = hashlib.sha256((SCIWORLD_SYSTEM_PROMPT + TEMPLATE_STEP).encode()).hexdigest()[:12]
 
 SCIWORLD_MAX_VALID = 100
+SCIWORLD_VALID_HEADER = "\nValid commands here (one-object; combine objects using the templates):\n"
+SCIWORLD_CLOSEST = "\nClosest valid commands: "
+# the parts of the frozen ScienceWorld prompt that live outside the two templates
+SCIWORLD_EXTRA_HASH = hashlib.sha256(
+    f"{SCIWORLD_MAX_VALID}|{SCIWORLD_VALID_HEADER}|{SCIWORLD_CLOSEST}".encode()).hexdigest()[:12]
 _TWO_ARG = re.compile(r" (?:to|in|on|into|with|and) |^(?:mix|connect|disconnect) ")
 
 
@@ -86,7 +91,7 @@ def run_episode(
     t0 = time.monotonic()
     obs: Observation = env.reset(game_id)
     task = obs.task
-    mem = condition.prepare(game_id, obs.text, task) if condition is not None else None
+    mem = condition.prepare(game_id, obs.text, task, admissible=obs.admissible) if condition is not None else None
     memory_text = mem.text if mem else ""
     steps: list[dict] = []
     tokens_in = tokens_out = calls = invalid = 0
@@ -107,10 +112,9 @@ def run_episode(
             if steps and steps[-1]["rejected"]:
                 near = closest_valid(steps[-1]["action"], obs.admissible)
                 if near:
-                    shown_obs += "\nClosest valid commands: " + "; ".join(near)
+                    shown_obs += SCIWORLD_CLOSEST + "; ".join(near)
             view = sciworld_valid_view(obs.admissible)
-            fmt["valid"] = ("\nValid commands here (one-object; combine objects using the templates):\n"
-                            + "\n".join(f"- {v}" for v in view) + "\n") if view else ""
+            fmt["valid"] = (SCIWORLD_VALID_HEADER + "\n".join(f"- {v}" for v in view) + "\n") if view else ""
         prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(obs=shown_obs, **fmt)
         system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT
         reply = llm.chat(
@@ -146,6 +150,7 @@ def run_episode(
         "extra_tokens": mem.extra_tokens if mem else 0,
         "memory_ids": mem.memory_ids if mem else [],
         "intervention": mem.intervention if mem else "none",
+        "memory_stats": mem.stats if mem else {},
         "wall_time_s": round(time.monotonic() - t0, 3),
         "task": task,
         "score": obs.score,
