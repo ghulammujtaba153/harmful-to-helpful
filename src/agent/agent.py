@@ -1,6 +1,7 @@
 """ReAct-style agent loop: think / act, one LLM call per step."""
 from __future__ import annotations
 
+import difflib
 import hashlib
 import re
 import time
@@ -25,18 +26,35 @@ What is your next action?"""
 SCIWORLD_SYSTEM_PROMPT = """You are an agent in a text-based science environment.
 Each turn, reply with exactly two lines:
 Think: <one short sentence of reasoning>
-Action: <one command, built from the action templates with objects you have seen>"""
+Action: <one command, built from the action templates with objects you have seen>
+Prefer commands from the "Valid commands here" list. Warning: "focus on" ends the task with
+failure if you focus on the wrong object, so focus only on exactly the object the task asks for."""
 
 TEMPLATE_STEP = """{memory}Task: {task}
 {history}Observation: {obs}
 
 Action templates (OBJ / LOCATION = an object or place you have seen):
 {admissible}
-
+{valid}
 What is your next action?"""
 
 PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest()[:12]
 SCIWORLD_PROMPT_HASH = hashlib.sha256((SCIWORLD_SYSTEM_PROMPT + TEMPLATE_STEP).encode()).hexdigest()[:12]
+
+SCIWORLD_MAX_VALID = 100
+_TWO_ARG = re.compile(r" (?:to|in|on|into|with|and) |^(?:mix|connect|disconnect) ")
+
+
+def sciworld_valid_view(valid: list[str], k: int = SCIWORLD_MAX_VALID) -> list[str]:
+    """ScienceWorld lists 600-1,200 valid commands, mostly two-object combinations. Show the
+    one-object commands (sorted, deduplicated, capped); templates cover the rest."""
+    one = sorted({v for v in valid if not _TWO_ARG.search(re.sub(r"^(?:go|teleport) to ", "", v))})
+    return one[:k]
+
+
+def closest_valid(action: str, valid: list[str], n: int = 5) -> list[str]:
+    return difflib.get_close_matches(action, valid, n=n, cutoff=0.4)
+
 
 _ACTION_RE = re.compile(r"^\s*action\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 
@@ -78,13 +96,22 @@ def run_episode(
             f"Observation: {s['obs']}\nAction: {s['action']}\n" for s in steps[-history_window:]
         )
         templated = bool(obs.action_templates)
-        prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(
+        shown_obs = obs.text
+        fmt = dict(
             memory=f"Relevant past experience:\n{memory_text}\n\n" if memory_text else "",
             task=task,
             history=hist,
-            obs=obs.text,
             admissible="\n".join(f"- {a}" for a in (obs.action_templates if templated else obs.admissible)),
         )
+        if templated:
+            if steps and steps[-1]["rejected"]:
+                near = closest_valid(steps[-1]["action"], obs.admissible)
+                if near:
+                    shown_obs += "\nClosest valid commands: " + "; ".join(near)
+            view = sciworld_valid_view(obs.admissible)
+            fmt["valid"] = ("\nValid commands here (one-object; combine objects using the templates):\n"
+                            + "\n".join(f"- {v}" for v in view) + "\n") if view else ""
+        prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(obs=shown_obs, **fmt)
         system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT
         reply = llm.chat(
             [{"role": "system", "content": system}, {"role": "user", "content": prompt}],

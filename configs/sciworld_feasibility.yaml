@@ -1,6 +1,6 @@
 # Kaggle feasibility check for ScienceWorld (2nd environment, Gate 2 decision).
-# 10 stratified TRAIN variations, no memory. Pipeline/timing check only, NOT used in the paper.
-run_name: phase3_sciworld_feasibility
+# 10 stratified TRAIN variations, no memory. v2: valid-command view, rejection hints, focus warning. Pipeline/timing check only, NOT used in the paper.
+run_name: phase3_sciworld_feasibility_v2
 model:
   name: qwen2.5:14b
   server: ollama

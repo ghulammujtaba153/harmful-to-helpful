@@ -82,5 +82,22 @@ def test_agent_shows_templates_not_valid_list(monkeypatch):
     env, llm = _env(monkeypatch), _LLM()
     out = run_episode(env, "train/boil/0", llm, max_steps=5, seed=0, condition=None)
     sys_msg, user = llm.prompts[0][0]["content"], llm.prompts[0][1]["content"]
-    assert "science environment" in sys_msg and "go to LOCATION" in user and "go to hallway" not in user
+    assert "science environment" in sys_msg and "go to LOCATION" in user and "- go to hallway" in user
     assert out["success"] and out["score"] == 100
+
+
+def test_valid_view_and_rejection_hint(monkeypatch):
+    from agent.agent import closest_valid, sciworld_valid_view
+    v = ["pick up metal pot", "move metal pot to stove", "open cupboard", "mix cup and pot", "pick up metal pot"]
+    assert sciworld_valid_view(v) == ["open cupboard", "pick up metal pot"]
+    assert closest_valid("take metal pot", v)[0] == "pick up metal pot"
+
+    class Seq(_LLM):
+        def chat(self, messages, seed=None):
+            self.prompts.append(messages)
+            return LLMReply("Action: " + ("opn the door" if len(self.prompts) == 1 else "focus on water"), 1, 1)
+    env, llm = _env(monkeypatch), Seq()
+    run_episode(env, "train/boil/0", llm, max_steps=5, seed=0, condition=None)
+    first, second = llm.prompts[0][1]["content"], llm.prompts[1][1]["content"]
+    assert "Valid commands here" in first and "- go to hallway" in first
+    assert "Closest valid commands" in second and "wrong object" in llm.prompts[0][0]["content"]
