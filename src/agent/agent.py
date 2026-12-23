@@ -21,7 +21,22 @@ Admissible commands:
 
 What is your next action?"""
 
+# ScienceWorld: too many valid commands to list, so the prompt shows action templates
+SCIWORLD_SYSTEM_PROMPT = """You are an agent in a text-based science environment.
+Each turn, reply with exactly two lines:
+Think: <one short sentence of reasoning>
+Action: <one command, built from the action templates with objects you have seen>"""
+
+TEMPLATE_STEP = """{memory}Task: {task}
+{history}Observation: {obs}
+
+Action templates (OBJ / LOCATION = an object or place you have seen):
+{admissible}
+
+What is your next action?"""
+
 PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest()[:12]
+SCIWORLD_PROMPT_HASH = hashlib.sha256((SCIWORLD_SYSTEM_PROMPT + TEMPLATE_STEP).encode()).hexdigest()[:12]
 
 _ACTION_RE = re.compile(r"^\s*action\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 
@@ -62,15 +77,17 @@ def run_episode(
         hist = "".join(
             f"Observation: {s['obs']}\nAction: {s['action']}\n" for s in steps[-history_window:]
         )
-        prompt = STEP_TEMPLATE.format(
+        templated = bool(obs.action_templates)
+        prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(
             memory=f"Relevant past experience:\n{memory_text}\n\n" if memory_text else "",
             task=task,
             history=hist,
             obs=obs.text,
-            admissible="\n".join(f"- {a}" for a in obs.admissible),
+            admissible="\n".join(f"- {a}" for a in (obs.action_templates if templated else obs.admissible)),
         )
+        system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT
         reply = llm.chat(
-            [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+            [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             seed=(seed * 1_000_003 + step) % 2**31,
         )
         calls += 1
@@ -104,5 +121,7 @@ def run_episode(
         "intervention": mem.intervention if mem else "none",
         "wall_time_s": round(time.monotonic() - t0, 3),
         "task": task,
+        "score": obs.score,
+        "n_valid_last": len(obs.admissible),
         "transcript": steps,
     }

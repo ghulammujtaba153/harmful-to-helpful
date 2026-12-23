@@ -29,7 +29,8 @@ PACKED = ["src", "configs", "requirements-kaggle.txt"]
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.4.1"
+RUNNER_VERSION = "0.5.0"
+SCIWORLD_VERSION = "1.2.3"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.
 TMP = "/tmp/memp"
@@ -102,6 +103,15 @@ os.environ["ALFWORLD_DATA"] = "{TMP}/alfworld_data"
 # text-only data: skips the 178 MB MaskRCNN detector that alfworld-download also fetches
 subprocess.run([sys.executable, "-m", "agent.alfworld_data", "--data-dir", os.environ["ALFWORLD_DATA"]],
                check=True, env=dict(os.environ, PYTHONPATH="src"))
+'''))
+    if cfg["env"].get("type") == "scienceworld":
+        cells.append(_code(f'''
+import shutil, subprocess, sys
+# ScienceWorld runs on the JVM (py4j); install Java only if the image has none
+if shutil.which("java") is None:
+    subprocess.run("apt-get update -qq && apt-get install -y -qq default-jre-headless", shell=True, check=True)
+subprocess.run(["java", "-version"])
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "scienceworld=={SCIWORLD_VERSION}"], check=True)
 '''))
     if model.get("server") == "ollama":
         ctx = int(model.get("num_ctx", 16384))

@@ -17,6 +17,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 REJECTED_OBS = "Nothing happens."
+# ScienceWorld's reply to a command it cannot parse
+REJECTED_TEXTS = {REJECTED_OBS, "No known action matches that input."}
 
 
 @dataclass
@@ -26,10 +28,12 @@ class Observation:
     done: bool = False
     won: bool = False
     task: str = ""
+    action_templates: list[str] = field(default_factory=list)  # shown instead of a huge admissible list
+    score: float | None = None                                  # ScienceWorld partial score, 0-100
 
     @property
     def rejected(self) -> bool:
-        return self.text.strip() == REJECTED_OBS
+        return self.text.strip() in REJECTED_TEXTS
 
 
 def stratified(games_by_type: dict[str, list[str]], n: int | None, offset: int = 0) -> list[str]:
@@ -218,6 +222,58 @@ def _one_list(x):
     return x[0] if x and isinstance(x[0], (list, tuple)) else x
 
 
+# --------------------------------------------------------------------------- scienceworld
+
+SCIWORLD_SPLITS = {"train": "train", "dev": "dev", "test": "test"}
+
+
+class ScienceWorldEnv:
+    """ScienceWorld 1.2.x (needs Java). Game id = '<split>/<task name>/<variation>'.
+
+    Success = score 100. The admissible list (`info['valid']`) can hold thousands of
+    commands, so observations also carry the action templates for the prompt.
+    UNTESTED LOCALLY: validated by the Kaggle feasibility run.
+    """
+
+    def __init__(self, max_steps: int = 40, simplification: str = "easy"):
+        from scienceworld import ScienceWorldEnv as _SW
+        self.max_steps, self.simplification = max_steps, simplification
+        self._env = _SW("", envStepLimit=max_steps + 5)
+        self._steps = 0
+
+    def _variations(self, task: str, split: str) -> list[int]:
+        self._env.load(task, 0, self.simplification)
+        return {"train": self._env.get_variations_train, "dev": self._env.get_variations_dev,
+                "test": self._env.get_variations_test}[SCIWORLD_SPLITS[split]]()
+
+    def list_games(self, split: str, n: int | None = None, stratify: bool = True, offset: int = 0):
+        by_type = {t: [f"{split}/{t}/{v}" for v in self._variations(t, split)]
+                   for t in self._env.get_task_names()}
+        if stratify:
+            return stratified(by_type, n, offset)
+        flat = sorted(g for v in by_type.values() for g in v)[offset:]
+        return flat if n is None else flat[:n]
+
+    def _obs(self, text, info, done=False) -> Observation:
+        score = float(info.get("score", 0))
+        return Observation(text, list(info.get("valid", [])), done=done, won=score >= 100,
+                           task=info.get("taskDesc", ""), score=score,
+                           action_templates=list(self._templates))
+
+    def reset(self, game_id: str) -> Observation:
+        _split, task, var = game_id.split("/")
+        self._env.load(task, int(var), self.simplification)
+        self._templates = self._env.get_possible_actions()
+        self._steps = 0
+        text, info = self._env.reset()
+        return self._obs(text, info)
+
+    def step(self, action: str) -> Observation:
+        self._steps += 1
+        text, _reward, done, info = self._env.step(action)
+        return self._obs(text, info, done=bool(done) or self._steps >= self.max_steps)
+
+
 def make_env(cfg: dict):
     kind = cfg.get("type", "alfworld")
     if kind == "mock":
@@ -225,4 +281,7 @@ def make_env(cfg: dict):
                        fail_reset=cfg.get("fail_reset", False), die_on_reset=cfg.get("die_on_reset", False))
     if kind == "alfworld":
         return AlfWorldEnv(max_steps=cfg.get("max_steps", 50), data_dir=cfg.get("data_dir"))
+    if kind == "scienceworld":
+        return ScienceWorldEnv(max_steps=cfg.get("max_steps", 40),
+                               simplification=cfg.get("simplification", "easy"))
     raise ValueError(f"unknown env type {kind!r}")

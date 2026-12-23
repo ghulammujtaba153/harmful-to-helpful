@@ -26,7 +26,11 @@ from pathlib import Path
 
 import yaml
 
-from agent.agent import PROMPT_HASH, run_episode
+from agent.agent import PROMPT_HASH, SCIWORLD_PROMPT_HASH, run_episode
+
+
+def prompt_hash(cfg: dict) -> str:
+    return SCIWORLD_PROMPT_HASH if cfg["env"].get("type") == "scienceworld" else PROMPT_HASH
 from agent.envs import make_env
 from agent.llm import LLMClient
 from memory import make_condition
@@ -100,7 +104,7 @@ def collect_meta(cfg: dict, sha: str) -> dict:
     from importlib import metadata
 
     pkgs = {}
-    for p in ("alfworld", "textworld", "requests", "huggingface_hub", "pyyaml"):
+    for p in ("alfworld", "textworld", "scienceworld", "py4j", "requests", "huggingface_hub", "pyyaml"):
         try:
             pkgs[p] = metadata.version(p)
         except metadata.PackageNotFoundError:
@@ -112,7 +116,7 @@ def collect_meta(cfg: dict, sha: str) -> dict:
         "python": sys.version,
         "platform": platform.platform(),
         "packages": pkgs,
-        "prompt_hash": PROMPT_HASH,
+        "prompt_hash": prompt_hash(cfg),
         "gpu": _cmd(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"]),
     }
     if cfg["model"].get("server") == "ollama":
@@ -212,7 +216,7 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
     def on_done(ep: dict, out: dict) -> None:
         st["consecutive_errors"] = 0
         transcript = out.pop("transcript")
-        rec = {**ep, **out, "model": m["name"], "git_sha": sha, "prompt_hash": PROMPT_HASH,
+        rec = {**ep, **out, "model": m["name"], "git_sha": sha, "prompt_hash": prompt_hash(cfg),
                "finished_utc": datetime.now(timezone.utc).isoformat()}
         traj.append({"episode_id": ep["episode_id"], "transcript": transcript})
         results.append(rec)
