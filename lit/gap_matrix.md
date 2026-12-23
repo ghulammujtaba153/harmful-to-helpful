@@ -5,20 +5,20 @@ Y = yes, P = partly, N = no, ? = not checked. `read`: full / sections / abstract
 | Paper | id | read | interface/syntax drift | state/room mismatch | both, jointly analysed | controlled graded drift + ground truth | selects among interventions per state | abstains when harmful | cost-aware (calls/tokens) | embodied + 2nd domain | multiple models | multiple seeds + paired stats |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | MATE | 2609.35808 | full | Y | P | P | N | N | N | Y | Y | Y | P |
-| EffectMem | effectmem | sections | N | Y | N | N | P | P | ? | Y | Y | ? |
-| SkillGuard | 2605.10990 | sections | Y | N | N | P | N | N | ? | N | Y | P |
+| EffectMem | effectmem | full | N | Y | N | N | P | P | ? | Y | Y | ? |
+| SkillGuard | 2605.10990 | full | Y | N | N | P | N | N | ? | N | Y | P |
 | SKILL.nb | 2606.08049 | sections | Y | N | N | P | P | P | Y | N | ? | P |
-| WebArena-Drift / MemoryRepair | 2612.11614 | sections | Y | P | P | P | N | N | ? | N | ? | P |
-| Skills go stale | 2611.22525 | sections | Y | Y | N | P | P | P | Y | Y | P | ? |
-| CL moves to memory | 2604.27003 | sections | N | P | N | N | N | N | N | Y | ? | P |
+| WebArena-Drift / MemoryRepair | 2612.11614 | full | Y | P | P | P | N | N | ? | N | ? | P |
+| Skills go stale | 2611.22525 | full | Y | Y | N | P | P | P | Y | Y | P | ? |
+| CL moves to memory | 2604.27003 | full | N | P | N | N | N | N | N | Y | ? | P |
 | VERGE-Mem | 2612.27839 | sections | N | P | N | N | Y | Y | Y | Y | ? | P |
 | T2-Cache | 2612.24730 | sections | N | N | N | N | P | Y | Y | N | Y | Y |
 | RSCB-MC | 2604.27283 | sections | N | P | N | N | Y | Y | ? | N | N | P |
 | Action-conditioned verification | 2610.31446 | sections | P | P | N | N | P | Y | Y | N | Y | Y |
 | BASM | 2608.22339 | sections | N | P | N | N | N | P | ? | N | Y | N |
-| B-Mem | 2612.16400 | sections | N | Y | N | N | P | P | ? | Y | ? | ? |
-| MemHarness | 2607.28272 | sections | N | Y | N | N | N | P | ? | Y | ? | ? |
-| SkillAlign | 2609.07255 | sections | N | N | N | N | Y | ? | ? | P | ? | P |
+| B-Mem | 2612.16400 | full | N | Y | N | N | P | P | ? | Y | ? | ? |
+| MemHarness | 2607.28272 | full | N | Y | N | N | N | P | ? | Y | ? | ? |
+| SkillAlign | 2609.07255 | full | N | N | N | N | Y | ? | ? | P | ? | P |
 | Coverage-calibrated transfer | neurips26-coverage | abstract | N | P | N | N | P | Y | ? | P | ? | ? |
 | Faulty when updated | 2605.12978 | sections | N | N | N | N | N | P | N | Y | Y | ? |
 | Compliance Trap | 2607.10608 | sections | P | N | N | P | N | N | N | N | Y | Y |
@@ -53,7 +53,11 @@ Y = yes, P = partly, N = no, ? = not checked. `read`: full / sections / abstract
 | Adaptation of Agentic AI survey | 2512.16301 | abstract | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | CMI | 2605.17641 | sections | N | N | N | N | P | P | ? | N | ? | ? |
 | DriftGuard | 2611.25583 | sections | N | N | N | N | N | P | Y | N | Y | ? |
+| GLOVE | 2601.19249 | sections | Y | P | N | P | N | N | ? | N | Y | Y |
+| Proced-Mem | 2511.21730 | abstract | P | P | N | P | N | N | ? | N | ? | ? |
+| STALE | 2605.06527 | abstract | N | N | N | N | N | N | ? | N | Y | ? |
+| MACLA | 2512.18950 | abstract | N | N | N | N | P | N | P | Y | ? | ? |
 
-Column totals (Y): interface/syntax drift: 7; state/room mismatch: 5; both, jointly analysed: 0; controlled graded drift + ground truth: 2; selects among interventions per state: 3; abstains when harmful: 5; cost-aware (calls/tokens): 10; embodied + 2nd domain: 18; multiple models: 22; multiple seeds + paired stats: 9
+Column totals (Y): interface/syntax drift: 8; state/room mismatch: 5; both, jointly analysed: 0; controlled graded drift + ground truth: 2; selects among interventions per state: 3; abstains when harmful: 5; cost-aware (calls/tokens): 10; embodied + 2nd domain: 19; multiple models: 24; multiple seeds + paired stats: 10
 
-Papers with at least partial coverage of BOTH drift and state mismatch: MATE, WebArena-Drift / MemoryRepair, Skills go stale, Action-conditioned verification
+Papers with at least partial coverage of BOTH drift and state mismatch: MATE, WebArena-Drift / MemoryRepair, Skills go stale, Action-conditioned verification, GLOVE, Proced-Mem

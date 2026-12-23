@@ -68,9 +68,14 @@ current syntax.
 MATE's own discussion names the open problem: *"derive safe transformations when action
 specifications are incomplete or retrieved actions fall outside the verified mapping."*
 
+**GLOVE 2601.19249**, found in the 2026-12-23 scoop check, realigns memory with the environment
+under explicit drift (semantics, topology, dynamics) and implicit drift. It is tested on WebShop,
+FrozenLake, MountainCar and a real robot, with 10 paired runs. It does not use ALFWorld, ground-
+truth action maps, graded severity or drift crossed with state.
+
 **Takeaway.**
 - **What is covered:** controlled drift benchmarks exist for web, software, knowledge bases
-  and code, and there is one real-drift result for embodied agents (MATE).
+  and code, plus GLOVE's mixed environments, and there is one real-drift result for embodied agents (MATE).
 - **What we did not find:**
   - an embodied drift suite with graded severity and ground-truth mappings;
   - any test of what happens when the rewrite map is unknown or only partly known.

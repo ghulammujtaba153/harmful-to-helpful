@@ -31,7 +31,7 @@
 
 - id: effectmem
   short: EffectMem
-  read: sections
+  read: full
   meta: {title: "EffectMem: Effectiveness-Driven Memory Reuse for Long-Horizon LLM Agents",
          authors: [Jingjing Yin, Lingbo Wang, Dongyan Cao, Yu Hong], year: 2026,
          venue: "Findings of EMNLP 2026, pp. 18175-18195",
@@ -47,7 +47,7 @@
 
 - id: "2605.10990"
   short: SkillGuard
-  read: sections
+  read: full
   memory_type: skill library
   failure: drift
   mitigation: repair, verify
@@ -65,13 +65,13 @@
   mitigation: gate, repair, verify
   extra_llm: Y
   gaps: [Y, N, N, P, P, P, Y, N, "?", P]
-  closest: G-A drift side (real GitLab version drift), G-B (promote/demote/retire per step)
+  closest: G-A drift side (real GitLab drift at two version distances, 16.11 and 18.9), G-B (promote/demote/retire per step)
   key: Improves single-round performance, repeated-use reliability, repair recovery and robustness to stale state on WebArena-Verified, Mind2Web and GitLab version drift.
   limitation: States it reports no multiple order seeds; cost proxy counts tokens only; depends on gate quality.
 
 - id: "2612.11614"
   short: WebArena-Drift / MemoryRepair
-  read: sections
+  read: full
   memory_type: trajectory, workflow
   failure: drift
   mitigation: repair
@@ -83,7 +83,7 @@
 
 - id: "2611.22525"
   short: Skills go stale
-  read: sections
+  read: full
   memory_type: skill state
   failure: drift, mismatch
   mitigation: repair, verify
@@ -95,7 +95,7 @@
 
 - id: "2604.27003"
   short: CL moves to memory
-  read: sections
+  read: full
   memory_type: trajectory, abstract procedure
   failure: harm
   mitigation: abstract
@@ -167,7 +167,7 @@
 
 - id: "2612.16400"
   short: B-Mem
-  read: sections
+  read: full
   memory_type: skill
   failure: mismatch
   mitigation: ground
@@ -179,7 +179,7 @@
 
 - id: "2607.28272"
   short: MemHarness
-  read: sections
+  read: full
   memory_type: trajectory
   failure: mismatch
   mitigation: ground
@@ -191,7 +191,7 @@
 
 - id: "2609.07255"
   short: SkillAlign
-  read: sections
+  read: full
   memory_type: skill
   failure: harm
   mitigation: gate, abstract
@@ -515,3 +515,49 @@
   closest: "online attribution of behavioural drift to retrieved memories"
   key: Two-stage framework decoupling offline causal supervision from online estimation under serving latency budgets.
   limitation: "'Memory drift' here is agent behaviour drift, not environment/interface drift."
+
+# --- added 2026-12-23 from web scoop check ---
+- id: "2601.19249"
+  short: GLOVE
+  read: sections
+  memory_type: experience memory (various architectures)
+  failure: drift
+  mitigation: verify, repair
+  extra_llm: Y
+  gaps: [Y, P, N, P, N, N, "?", N, Y, Y]
+  closest: "G-A/G-C (memory-environment realignment under explicit drift: semantics, topology, dynamics; and implicit drift: reward reversal)"
+  key: Plug-and-play validator detects dissonance between memory and fresh evidence and replaces obsolete entries; WebShop, FrozenLake, MountainCar, real robot; 10 paired runs per condition, Bonferroni.
+  limitation: Not ALFWorld/text-embodied; drift kinds are not crossed with state mismatch, and no graded severity was found in the text; needs observable evidence or feedback.
+- id: "2511.21730"
+  short: Proced-Mem
+  read: abstract
+  memory_type: procedural (retrieval only)
+  failure: mismatch
+  mitigation: abstract
+  extra_llm: "?"
+  gaps: [P, P, N, P, N, N, "?", N, "?", "?"]
+  closest: "C2 (retrieval of functionally equivalent procedures under vocabulary shift on ALFWorld)"
+  key: Embedding retrieval degrades on novel vocabularies while LLM-generated procedural abstractions transfer (ALFWorld, retrieval isolated from execution).
+  limitation: Retrieval only, no task execution; object-name shift, not action-grammar drift.
+- id: "2605.06527"
+  short: STALE
+  read: abstract
+  memory_type: personal long-term memory
+  failure: drift
+  mitigation: none
+  extra_llm: "?"
+  gaps: [N, N, N, N, N, N, "?", N, Y, "?"]
+  closest: "implicit invalidation of memories (conversational)"
+  key: 400 implicit-conflict scenarios; tests whether agents detect that a memory is outdated.
+  limitation: Not agentic or embodied.
+- id: "2512.18950"
+  short: MACLA
+  read: abstract
+  memory_type: hierarchical procedural
+  failure: none
+  mitigation: gate, repair
+  extra_llm: N
+  gaps: [N, N, N, N, P, N, P, Y, "?", "?"]
+  closest: "ALFWorld procedural-memory baseline (Bayesian reliability, contrastive refinement)"
+  key: ALFWorld unseen 90.3%; 2851 trajectories compressed into 187 procedures; memory built in 56 s.
+  limitation: No drift studied.

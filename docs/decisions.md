@@ -11,3 +11,8 @@
 
 ## 2026-12-22 — Pipeline checks use train games
 - Phase 0 checks (`smoke_5`, `phase0_baseline_check`) use stratified train games, so the evaluation splits stay untouched (§6.9). Not used in the paper.
+
+## 2026-12-23 — Decision Gate 1: main contribution G-C + G-A, secondary G-E
+- **Chosen (human, at Gate 1):** main = a controlled, graded interface-drift suite for embodied agents (G-C) crossed with state mismatch and intervention type, for joint failure-source attribution (G-A). Secondary = applicability score predicting help vs harm (G-E). G-B (selection) at most an extra analysis.
+- **Why:** gap matrix shows no paper jointly analysing drift × state mismatch, and no graded embodied drift suite with ground truth; MATE (2609.35808) names unknown/partial action maps as its open problem. Selection (G-B) is crowded.
+- **Also decided:** finish the full reading of the papers closest to this gap before Phase 2 scoring.

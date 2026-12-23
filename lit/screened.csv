@@ -54,7 +54,7 @@ arxiv_id,title,published,search_tags,decision
 2511.10030,Multi-agent In-context Coordination via Decentralized Memory Retrieval,2025-11-13,S5,excluded at title/abstract screening
 2511.20857,Evo-Memory: Benchmarking LLM Agent Test-time Learning with Self-Evolving Memory,2025-11-25,S7,excluded at title/abstract screening
 2511.21678,Agentic Learner with Grow-and-Refine Multimodal Semantic Memory,2025-11-26,S3,excluded at title/abstract screening
-2511.21730,A Benchmark for Procedural Memory Retrieval in Language Agents,2025-11-21,S1,excluded at title/abstract screening
+2511.21730,A Benchmark for Procedural Memory Retrieval in Language Agents,2025-11-21,S1,included
 2512.04515,EgoLCD: Egocentric Video Generation with Long Context Diffusion,2025-12-04,S11,excluded at title/abstract screening
 2512.10696,"Remember Me, Refine Me: A Dynamic Procedural Memory Framework for Experience-Driven Agent Evolution",2025-12-11,S1,included
 2512.11303,Unifying Dynamic Tool Creation and Cross-Task Experience Sharing through Cognitive Memory Architecture,2025-12-12,S5,excluded at title/abstract screening
@@ -63,7 +63,7 @@ arxiv_id,title,published,search_tags,decision
 2512.16301,"Adaptation of Agentic AI: A Survey of Post-Training, Memory, and Skills",2025-12-18,seed,included
 2512.17102,Reinforcement Learning for Self-Improving Agent with Skill Library,2025-12-18,S2,excluded at title/abstract screening
 2512.18746,MemEvolve: Meta-Evolution of Agent Memory Systems,2025-12-21,S5,excluded at title/abstract screening
-2512.18950,Learning Hierarchical Procedural Memory for LLM Agents through Bayesian Selection and Contrastive Refinement,2025-12-22,S1/S2,excluded at title/abstract screening
+2512.18950,Learning Hierarchical Procedural Memory for LLM Agents through Bayesian Selection and Contrastive Refinement,2025-12-22,S1/S2,included
 2512.20092,Memory-T1: Reinforcement Learning for Temporal Reasoning in Multi-session Agents,2025-12-23,S6,excluded at title/abstract screening
 2512.20278,Synthesizing Procedural Memory: Challenges and Architectures in Automated Workflow Generation,2025-12-23,S1,excluded at title/abstract screening
 2512.22038,Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System,2025-12-26,S4,excluded at title/abstract screening
@@ -79,6 +79,7 @@ arxiv_id,title,published,search_tags,decision
 2601.15703,Agentic Uncertainty Quantification,2026-01-22,S3,excluded at title/abstract screening
 2601.18204,MemWeaver: Weaving Hybrid Memories for Traceable Long-Horizon Agentic Reasoning,2026-01-26,S5,excluded at title/abstract screening
 2601.19199,MAGNET: Towards Adaptive GUI Agents with Memory-Driven Knowledge Evolution,2026-01-27,S4,excluded at title/abstract screening
+2601.19249,GLOVE: Global Verifier for LLM Memory-Environment Realignment,2026-01-27,seed,included
 2601.20352,AMA: Adaptive Memory via Multi-Agent Collaboration,2026-01-28,S5,excluded at title/abstract screening
 2601.23014,Mem-T: Densifying Rewards for Long-Horizon Memory Agents,2026-01-30,S5,excluded at title/abstract screening
 2602.01869,Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents,2026-02-02,S1,included
@@ -149,7 +150,7 @@ arxiv_id,title,published,search_tags,decision
 2605.03989,An Agent-Oriented Pluggable Experience-RAG Skill for Experience-Driven Retrieval Strategy Orchestration,2026-05-05,S6,excluded at title/abstract screening
 2605.04264,Governed Collaborative Memory as Artificial Selection in LLM-Based Multi-Agent Systems,2026-05-05,S6,excluded at title/abstract screening
 2605.06130,Skill1: Unified Evolution of Skill-Augmented Agents via Reinforcement Learning,2026-05-07,S2,excluded at title/abstract screening
-2605.06527,STALE: Can LLM Agents Know When Their Memories Are No Longer Valid?,2026-05-07,S4,excluded at title/abstract screening
+2605.06527,STALE: Can LLM Agents Know When Their Memories Are No Longer Valid?,2026-05-07,S4,included
 2605.06702,CASCADE: Case-Based Continual Adaptation for Large Language Models During Deployment,2026-05-05,S7,excluded at title/abstract screening
 2605.06924,A$^2$RD: Agentic Autoregressive Diffusion for Long Video Consistency,2026-05-07,S3,excluded at title/abstract screening
 2605.06978,Group of Skills: Group-Structured Skill Retrieval for Agent Skill Libraries,2026-05-07,S2,excluded at title/abstract screening

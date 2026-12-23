@@ -42,3 +42,10 @@
 - Recommendation at Gate 1: main = G-C+G-A (graded embodied drift suite × state mismatch × intervention); secondary = G-E (applicability score). Awaiting the human's choice.
 - Deviations: only 1 paper read in full (MATE), 38 as sections, 10 abstract only (plan asks ≥30 full); ACL Anthology/OpenReview/journals/Semantic Scholar citation chasing not yet done. To finish before Phase 3.
 - GPU-hours this week: ~0.9 (none used in this session).
+
+## 2026-12-23 — Gate 1 decided; deep reading; Phase 2 draft → Decision Gate 2
+- Gate 1 (human): main = G-C + G-A (graded embodied drift × state mismatch × intervention), secondary = G-E (docs/decisions.md).
+- Read 8 more of the closest papers in full (now 9 in full in total; notes in `lit/reading_notes.md`). Nothing found that covers graded embodied drift × state mismatch.
+- Scoop check: Semantic Scholar refused anonymous requests (429); web searches found **GLOVE 2601.19249** (memory–environment realignment under explicit/implicit drift; WebShop, FrozenLake, MountainCar, robot). It must be cited and the novelty claim narrowed. 53 papers included now.
+- Phase 2 draft: `docs/phase2_gaps.md`, with 10 candidate gaps scored, the top 3 options (A recommended: drift suite + joint attribution + repair without a known map), GPU estimates (~250 session-hours for reduced design A) and hypotheses H1–H4 plus a MATE reproduction check. Waiting for the Gate 2 decision before writing `docs/preregistration.md`.
+- GPU-hours this week: ~0.9 (none this session).

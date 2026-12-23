@@ -47,7 +47,23 @@ S5 is far too broad (2,093 hits); only its top 60 by relevance were screened.
 - Only arXiv API + web search were used. ACL Anthology, OpenReview (ICLR/NeurIPS/ICML) and the
   listed journals (TNNLS, TAI, KBS, ESWA, IP&M, EAAI) were not searched directly, and
   Semantic Scholar citation chasing was not run.
-- Read depth: 1 paper read in full (MATE), 36 read as sections (abstract, method skim,
+- Read depth (2026-12-22): 1 paper read in full (MATE), 36 read as sections (abstract, method skim,
   experimental setup, conclusion, limitations, plus targeted text searches), 10 abstract only.
   The plan asks for at least 30 read in full. The 10 papers closest to the chosen gap must be
   read in full before Phase 3.
+
+## Scoop check for the Gate 1 choice (2026-12-23)
+- Semantic Scholar API: refused anonymous requests (HTTP 429). `tools/lit_s2.py` is ready for
+  use with an API key; no results were recorded from it.
+- Web searches instead:
+  - "graded action-space drift benchmark ALFWorld procedural memory agent repair 2026"
+    (extended) found no graded action-drift benchmark. It surfaced Proced-Mem 2511.21730 and
+    MACLA 2512.18950.
+  - "openreview 2026 LLM agent memory interface drift / action drift embodied state mismatch"
+    surfaced **GLOVE 2601.19249** (now included and read at section level) and STALE
+    2605.06527. Also mentioned: a preprint on "state drift" (Preprints.org 202601.0910) and a
+    cited "Memory-induced tool-drift in LLM agents" (Dabas et al.), neither verified, so
+    neither is cited.
+- Read depth after 2026-12-23: 9 read in full (see `reading_notes.md`), 31 as sections, 13
+  abstract only. Still short of the plan's "≥30 in full". The remaining full reads are listed
+  as a Phase 3 prerequisite.
