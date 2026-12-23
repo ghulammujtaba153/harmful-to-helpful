@@ -16,3 +16,15 @@
 - **Chosen (human, at Gate 1):** main = a controlled, graded interface-drift suite for embodied agents (G-C) crossed with state mismatch and intervention type, for joint failure-source attribution (G-A). Secondary = applicability score predicting help vs harm (G-E). G-B (selection) at most an extra analysis.
 - **Why:** gap matrix shows no paper jointly analysing drift × state mismatch, and no graded embodied drift suite with ground truth; MATE (2609.35808) names unknown/partial action maps as its open problem. Selection (G-B) is crowded.
 - **Also decided:** finish the full reading of the papers closest to this gap before Phase 2 scoring.
+
+## 2026-12-23 — Decision Gate 2: Option A, hypotheses H1–H4, ScienceWorld
+- **Chosen (human: "move with recommended one"):** Option A, a graded embodied drift suite +
+  joint attribution (drift × state × intervention) + repair without a known map. Hypotheses
+  H1–H4 and the MATE reproduction check as drafted in `docs/phase2_gaps.md`. Second
+  environment: ScienceWorld.
+- **Target journal:** not decided. No venue was recommended at Gate 2, and the plan (§9.1)
+  makes it a Phase 7 comparison in `docs/venue.md` (quartile, scope, APC, AI policy, review
+  time). Shortlist from the plan: IEEE TNNLS, IEEE TAI, Neural Networks, KBS, ESWA, IP&M,
+  EAAI. The method and experiments do not depend on it.
+- **Open item:** the full reading of ≥30 papers (9 done) continues alongside Phase 3; it does
+  not block design work.

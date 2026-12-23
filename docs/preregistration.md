@@ -1,0 +1,88 @@
+# Pre-registration (frozen draft, 2026-12-23)
+
+Status: **draft frozen at Gate 2**. Changes made before Gate 3 are allowed but logged below,
+with a reason. After the `final-v1` tag, any change is a reported deviation (plan rule 6).
+
+Study: memory harm under graded interface drift and state mismatch in embodied text agents,
+and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
+
+## 1. Design
+
+- **Environments:** ALFWorld 0.4.2 (valid_seen 140, valid_unseen 134); ScienceWorld as the
+  second environment (subset defined in `docs/experiment_plan.md` before Gate 3).
+- **Factors:**
+  - **Drift D:** none, legacy (real MemP/THOR `put X in/on Y` → current `move X to Y`),
+    synthetic-low, synthetic-medium, synthetic-high. Synthetic drift is generated with fixed
+    seeds and saved ground-truth maps (`docs/method.md` §2).
+  - **State S:** seen vs unseen split (natural), plus the continuous applicability score of
+    H4.
+  - **Intervention I:** no memory; raw memory; exact-map repair (oracle, MATE-style);
+    inferred repair (ours, no map given); ground; inferred repair + ground.
+- **Models:** 3 open-weight models (main ~14B class, a different family ~8B, a smaller one
+  from the main family); chosen and justified in `docs/models.md` before Gate 3.
+- **Seeds:** 3 sampling seeds on the key cells (defined in the experiment plan). 1 seed on the
+  rest, as stated in the reduced design. Per-episode seeds are deterministic (`episode_seed`).
+- **Splits:** memory from train games only; tuning on a held-out slice of train games; eval
+  splits used only for final runs. A unit test checks that no eval game id is in any memory
+  bank.
+
+## 2. Outcomes
+
+- **Primary:** episode success (binary).
+- **Harm rate:** P(condition fails | no memory succeeds), on the same game and seed.
+- **Help rate:** P(condition succeeds | no memory fails).
+- **Secondary:**
+  - steps to success;
+  - rejected-action rate;
+  - tokens, LLM calls and wall-seconds per episode;
+  - success per 1k tokens;
+  - repair precision and recall against the ground-truth maps (template level and action
+    level).
+
+## 3. Hypotheses and tests
+
+- **H0-check (reproduction, not a hypothesis):** under legacy drift on ALFWorld with the main
+  model, raw memory < no memory, and exact-map repair ≥ no memory, in direction. If this fails,
+  stop and diagnose before testing H1–H3. Report either way.
+- **H1:** with raw memory, the harm rate increases with synthetic severity
+  (none < low < medium < high).
+  - Test: GLMM (logit link; success ~ severity (ordinal, linear contrast) × intervention + model
+    + split; random intercepts for game and seed), on the raw-memory vs no-memory contrast.
+    The severity slope on harm must be > 0 at p < 0.05.
+  - Supported if this holds for the main model and at least 1 of the 2 other models.
+- **H2:** inferred repair recovers ≥ 80% of the success gap between raw memory and exact-map
+  repair at low and medium severity, and < 50% at high severity.
+  - Recovery = (SR_inferred − SR_raw) / (SR_exact − SR_raw), with paired bootstrap 95% CIs over
+    games (10,000 resamples).
+  - Supported at a level if the CI lies on the stated side of the threshold.
+  - Not evaluable at a level where SR_exact − SR_raw < 5 points (reported as such).
+- **H3:** at severity ≥ medium on valid_unseen, inferred repair + ground beats both inferred
+  repair alone and ground alone.
+  - Paired exact McNemar, Holm–Bonferroni within the family {vs repair, vs ground} × models,
+    α = 0.05.
+  - Supported if this holds on at least 2 of 3 models.
+  - Also reported: the drift × split interaction in the GLMM.
+- **H4 (secondary):** at drift = none on valid_unseen, the pre-specified applicability score
+  (receptacle/object overlap between the retrieved memory's source game and the current game,
+  defined in `docs/method.md` §4) predicts help vs harm with AUROC > 0.65 (bootstrap 95% CI
+  lower bound > 0.5 is also reported).
+
+## 4. Analysis rules
+
+- All comparisons are reported, significant or not, with odds ratios and risk differences.
+- Wilson 95% CIs for success rates.
+- **Multiple comparisons:** Holm within each family. Families: H1 per model; H2 per severity;
+  H3 as above; H4 single test.
+- **Exclusions:** none. Crashed episodes are rerun from the deterministic seed. If an episode
+  still errors, it counts as a failure and is reported.
+- **Step limit:** 50 for ALFWorld. Temperature 1.0, top_p 1.0 (Phase 0 settings), plus a
+  temperature-0 robustness run on the main comparison.
+- **Sample size:** a power analysis (`scripts/power.py`) using discordant-pair rates from
+  Phase 0 and the first tuning runs goes in the experiment plan before Gate 3. If the planned
+  n cannot detect a 5-point paired difference at 80% power, the plan will say so.
+
+## 5. Deviations log
+
+| Date | Change | Reason |
+|---|---|---|
+| — | — | — |

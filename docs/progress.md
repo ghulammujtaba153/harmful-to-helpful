@@ -49,3 +49,13 @@
 - Scoop check: Semantic Scholar refused anonymous requests (429); web searches found **GLOVE 2601.19249** (memory–environment realignment under explicit/implicit drift; WebShop, FrozenLake, MountainCar, robot). It must be cited and the novelty claim narrowed. 53 papers included now.
 - Phase 2 draft: `docs/phase2_gaps.md`, with 10 candidate gaps scored, the top 3 options (A recommended: drift suite + joint attribution + repair without a known map), GPU estimates (~250 session-hours for reduced design A) and hypotheses H1–H4 plus a MATE reproduction check. Waiting for the Gate 2 decision before writing `docs/preregistration.md`.
 - GPU-hours this week: ~0.9 (none this session).
+
+## 2026-12-23 — Gate 2 decided; Phase 3 started
+- Gate 2 (human: "move with recommended one"): Option A, H1–H4 + MATE reproduction check, ScienceWorld as second env. Journal deferred to Phase 7 venue comparison (docs/decisions.md).
+- `docs/preregistration.md` (frozen draft) and `docs/method.md` written. Real legacy drift confirmed from alfworld 0.4.2 `alfred.twl2`: current `move {o} to {r}` vs THOR/MemP `put {o} in/on {r}`.
+- Code (all with unit tests, 79 tests pass):
+  - `src/drift/grammar.py` + `src/drift/env.py`: ALFDrift grammars (none/legacy/low/medium/high; families F1 synonyms, F2 structure, F3 entity renames, F4 opaque), saved as ground-truth JSON maps; wrapper shows the drifted grammar and parses commands back to canonical. Tested for bijection and round trip, and scripted wins under high drift.
+  - `src/drift/mfr.py`: MFR map induction from unlabelled drifted logs (slot-filler types + word overlap, one-to-one assignment, threshold), plus a validated one-call LLM fallback. On synthetic test logs: precision ≥0.9 and recall ≥0.8 at low/medium; at high, precision ≈0.9–1.0 but recall 0.38–0.62. These are unit-test numbers, not results.
+  - `src/memory/ground.py` (deterministic grounder) and `src/memory/applicability.py` (H4 score).
+- Next: memory bank (Memp formats, retrieval, leakage test), wiring conditions I0–I5 into the runner, ScienceWorld feasibility on Kaggle, `docs/models.md`, `docs/experiment_plan.md` + power analysis → Gate 3.
+- GPU-hours this week: ~0.9.
