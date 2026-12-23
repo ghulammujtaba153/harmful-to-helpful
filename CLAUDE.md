@@ -1,5 +1,7 @@
 # Project instructions
 
+- **When resuming, read `docs/STATUS.md` first** (current phase, runs, next steps); keep it up to date at the end of each session.
+
 - Follow `RESEARCH_MASTER_PROMPT.md`: phases in order, stop at every DECISION GATE, never invent results or citations.
 - Python: use `.venv` (`.venv/Scripts/python`). Tests: `.venv/Scripts/python -m pytest -q`.
 - GPU work runs on Kaggle (account `saminaakbar`, kernel `saminaakbar/memp-runner`); the laptop GPU (MX230, 2 GB) is not usable for models.
