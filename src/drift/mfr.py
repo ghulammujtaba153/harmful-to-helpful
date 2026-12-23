@@ -118,6 +118,17 @@ class InferredMap:
     templates: dict[str, str]                 # canonical template id -> G_new template ({a},{b})
     scores: dict[str, float]
 
+    def to_json(self) -> str:
+        import json
+        return json.dumps({"g_old": self.g_old.to_json(), "templates": self.templates,
+                           "scores": self.scores}, sort_keys=True)
+
+    @classmethod
+    def from_json(cls, s: str) -> "InferredMap":
+        import json
+        d = json.loads(s)
+        return cls(Grammar.from_json(d["g_old"]), d["templates"], d["scores"])
+
     def rewrite(self, action: str) -> str | None:
         canon = self.g_old.parse(action)
         if canon is None:

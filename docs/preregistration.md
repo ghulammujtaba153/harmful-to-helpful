@@ -90,4 +90,5 @@ and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
 
 | Date | Change | Reason |
 |---|---|---|
+| 2026-12-23 | Power analysis run after E2/E3 instead of before Gate 3 | Human instructed to run all experiments; eval sets are the full ALFWorld splits, so n is fixed except for seeds |
 | 2026-12-23 | ScienceWorld prompt designed and frozen after two feasibility runs (train variations only, not paper data) | First prompt: 111 rejected commands and 5 wrong-focus failures out of 10 games |

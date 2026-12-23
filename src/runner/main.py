@@ -33,7 +33,8 @@ def prompt_hash(cfg: dict) -> str:
     return SCIWORLD_PROMPT_HASH if cfg["env"].get("type") == "scienceworld" else PROMPT_HASH
 from agent.envs import make_env
 from agent.llm import LLMClient
-from memory import make_condition
+from drift.env import DriftEnv
+from memory.factory import build_conditions, check_plan_no_leak, env_grammar
 from runner.checkpoint import CheckpointSync, JsonlLog, ResultsLog, make_backend
 
 log = logging.getLogger("runner")
@@ -128,23 +129,31 @@ def collect_meta(cfg: dict, sha: str) -> dict:
 _W: dict = {}  # per-process worker state: env, LLM client, conditions
 
 
-def _init_worker(url_queue, env_cfg: dict, model_cfg: dict, condition_names: list[str]) -> None:
-    """Runs once in each worker: take one LLM server URL and build this worker's own env."""
+def _init_worker(url_queue, cfg: dict) -> None:
+    """Runs once in each worker: take one LLM server URL and build this worker's own env
+    (wrapped in the drifted grammar, if any) and memory conditions."""
     url = url_queue.get()
+    env_cfg, model_cfg = cfg["env"], cfg["model"]
+    env = make_env(env_cfg)
+    g = env_grammar(cfg)
+    if g.name != "none":
+        env = DriftEnv(env, g)
     _W.update(
         url=url,
-        env=make_env(env_cfg),
+        env=env,
         max_steps=env_cfg.get("max_steps", 50),
+        log_admissible=bool(env_cfg.get("log_admissible", False)),
         llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
                       top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
                       stop=model_cfg.get("stop", ["\nObservation:"])),
-        conditions={c: make_condition(c) for c in condition_names},
+        conditions=build_conditions(cfg, base_url=url, root=Path(cfg.get("_code_root", "."))),
     )
 
 
 def _play(ep: dict) -> dict:
     out = run_episode(_W["env"], ep["game"], _W["llm"], max_steps=_W["max_steps"],
-                      seed=episode_seed(ep["seed"], ep["episode_id"]), condition=_W["conditions"][ep["condition"]])
+                      seed=episode_seed(ep["seed"], ep["episode_id"]), condition=_W["conditions"][ep["condition"]],
+                      log_admissible=_W["log_admissible"])
     out["worker"] = _W["url"]
     return out
 
@@ -184,6 +193,9 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
     urls = m.get("base_urls") or [m["base_url"]]
 
     plan = build_plan(cfg, make_env(cfg["env"]))
+    n_mem = check_plan_no_leak(cfg, plan, code_root)
+    if n_mem:
+        log.info("memory bank: %d memories, no evaluation game in it", n_mem)
     plan_ids = {p["episode_id"] for p in plan}
     done = results.done_ids() & plan_ids
     todo = iter([p for p in plan if p["episode_id"] not in done])
@@ -225,7 +237,7 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
                  rec["success"], rec["steps"], rec["invalid_actions"], rec.get("worker"))
         sync.maybe_push()
 
-    init_args = (cfg["env"], m, list(cfg["conditions"]))
+    init_args = ({**cfg, "_code_root": str(code_root)},)
     try:
         if len(urls) == 1:
             q = queue.Queue()

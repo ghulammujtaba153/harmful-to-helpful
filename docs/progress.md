@@ -66,3 +66,5 @@
 - GPU-hours this week: ~1.5.
 - ScienceWorld prompt frozen (human: "yes freeze it"): docs/decisions.md, preregistration §4 + deviations log, `tests/test_frozen.py` (ALFWorld `63e777ecb1bf`, ScienceWorld `e9ef2d9ed7cb` + extras `91ada6f9babf`).
 - Memory bank built (`src/memory/bank.py`, `conditions.py`, `embed.py`; design in docs/method.md §4b): Memp formats (trajectory / script / proceduralization), Key=Query cosine retrieval, legacy-grammar rendering, repair none/exact/MFR, deterministic grounding, `memory_stats` per episode, leakage guards at build, plan and `prepare()` time. 97 tests pass. Not yet wired into the runner config (next step). No GPU used.
+- Human: "run all experiments on Kaggle and provide results" → Gate 3 decision (docs/decisions.md); queue in `docs/experiment_plan.md` (E1–E5 ≈ 196 GPU-h, E6 ScienceWorld later). Runner wired for memory + drift (`src/memory/factory.py`; leakage check before any episode; admissible-list logging for MFR; kernel packs `data/` and pulls an Ollama embedder if configured; runner v0.6.0). 100 tests pass.
+- E1 `alf_mem_build_v1` registered and launched: 500 stratified ALFWorld train games, no memory.

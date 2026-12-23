@@ -32,3 +32,8 @@
 ## 2026-12-23 — ScienceWorld prompt frozen (human: "yes freeze it")
 - The ScienceWorld prompt (hash `e9ef2d9ed7cb`, run `phase3_sciworld_feasibility_v2`) is the protocol. No more tuning on training games. Recorded in the preregistration (§4 and the deviations log); `tests/test_frozen.py` guards it.
 - ScienceWorld task types are chosen at Gate 3 from a larger no-memory baseline (types with near-zero no-memory success give no room to measure help or harm).
+
+## 2026-12-23 — Gate 3 by instruction: run the experiments (human: "run all experiment on kaggle and provide its results")
+- Taken as approval of the plan in `docs/experiment_plan.md` (reduced design A from docs/phase2_gaps.md, ≈196 GPU-h for E1–E5; ScienceWorld E6 after SciDrift is built). Runs go in order E1 → E5, one Kaggle session at a time.
+- Power analysis moved after E2/E3 (deviation logged in docs/preregistration.md): the eval sets are the full ALFWorld splits, so it cannot change n.
+- Kaggle's free quota (≈30 GPU-h/week) means the queue spans several weeks; results are reported per experiment as each one completes.

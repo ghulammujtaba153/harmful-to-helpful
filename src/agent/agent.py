@@ -86,6 +86,7 @@ def run_episode(
     seed: int,
     condition=None,
     history_window: int = 30,
+    log_admissible: bool = False,
 ) -> dict:
     """Play one game. `condition.prepare` sees the first observation (retrieval key)."""
     t0 = time.monotonic()
@@ -126,13 +127,14 @@ def run_episode(
         tokens_out += reply.completion_tokens
         action = parse_action(reply.text)
         was_admissible = action in obs.admissible if obs.admissible else None
-        prev_obs = obs.text
+        prev_obs, prev_adm = obs.text, obs.admissible
         obs = env.step(action)
         rejected = obs.rejected
         invalid += int(rejected)
         steps.append({
             "step": step, "obs": prev_obs, "raw": reply.text, "action": action,
             "admissible": was_admissible, "rejected": rejected, "next_obs": obs.text,
+            **({"admissible_list": list(prev_adm)} if log_admissible else {}),
         })
         if obs.won:
             won = True

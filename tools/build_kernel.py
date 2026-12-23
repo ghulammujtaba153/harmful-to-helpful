@@ -25,11 +25,11 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKED = ["src", "configs", "requirements-kaggle.txt"]
+PACKED = ["src", "configs", "data", "requirements-kaggle.txt"]  # data/: memory banks, MFR maps
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.5.0"
+RUNNER_VERSION = "0.6.0"
 SCIWORLD_VERSION = "1.2.3"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.
@@ -117,6 +117,8 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "scienceworld=={SC
         ctx = int(model.get("num_ctx", 16384))
         urls = model.get("base_urls") or [model["base_url"]]
         hosts = [u.split("//", 1)[1].split("/", 1)[0] for u in urls]  # e.g. 127.0.0.1:11435
+        emb = (cfg.get("memory") or {}).get("embedder") or {}
+        pulls = [model["name"]] + ([emb["model"]] if emb.get("type") == "ollama" else [])
         cells.append(_code(f'''
 import os, subprocess, time, requests
 # the Ollama installer needs zstd to unpack its archive
@@ -139,7 +141,8 @@ for host in HOSTS:
             time.sleep(2)
     else:
         raise SystemExit(f"ollama on {{host}} did not start; see {WORK}/ollama_gpu*.log")
-subprocess.run(["ollama", "pull", "{model["name"]}"], check=True, env=dict(os.environ, OLLAMA_HOST=HOSTS[0]))
+for name in {pulls!r}:
+    subprocess.run(["ollama", "pull", name], check=True, env=dict(os.environ, OLLAMA_HOST=HOSTS[0]))
 # load the model on every GPU now, so the first episodes don't pay for it
 for host in HOSTS:
     requests.post(f"http://{{host}}/api/generate", json={{"model": "{model["name"]}", "prompt": "hi",

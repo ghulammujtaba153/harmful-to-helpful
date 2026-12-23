@@ -3,19 +3,19 @@
 Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). Decisions: `docs/decisions.md`. Rules: `RESEARCH_MASTER_PROMPT.md` and `CLAUDE.md`.
 
 ## Where the project is
-- **Phase 3 (method design and implementation), in progress.** Gates 1 and 2 are decided (see `docs/decisions.md`). The next gate is **Gate 3**, after the Phase 4 plan.
+- **Experiments running (Phase 5).** Gates 1–3 decided (Gate 3 by the human's instruction to run all experiments; `docs/decisions.md`). Run queue E1–E6 with costs: **`docs/experiment_plan.md`**. Check `runs/REGISTRY.md` for what is running.
 - **Research question (Gate 2, Option A):** when does procedural memory help vs harm a text-world agent under graded interface drift × state mismatch, and does map-free repair (MFR) plus grounding recover the losses? Hypotheses H0-check, H1–H4 are in `docs/preregistration.md` (frozen draft; log any change in its deviations section). Method: `docs/method.md`.
 - **Main threat:** MATE (arXiv 2609.35808) uses the same setup (MemP ALFWorld, Qwen2.5-14B). Our pilot result "repair alone didn't help" must be re-measured first (H0-check).
 - **Literature:** `lit/` (53 included papers, `lit/papers.csv` with verified URLs, review in `lit/review.md`). 9 papers have been read in full; the plan wants ≥30, so reading continues alongside Phase 3.
 
-## Code that exists (97 tests pass: `.venv/Scripts/python -m pytest -q`)
+## Code that exists (100 tests pass: `.venv/Scripts/python -m pytest -q`)
 | Part | File | State |
 |---|---|---|
 | Agent loop, runner, Kaggle kernel builder | `src/agent/`, `src/runner/main.py`, `tools/build_kernel.py` (v0.5.0) | Works on Kaggle (Phase 0 and two ScienceWorld runs) |
 | ALFDrift grammars and drift wrapper | `src/drift/grammar.py`, `src/drift/env.py` | Unit-tested, **not yet used in a run** |
 | MFR (map-free repair) | `src/drift/mfr.py` | Unit-tested on synthetic logs only |
 | Deterministic grounder, H4 applicability score | `src/memory/ground.py`, `src/memory/applicability.py` | Unit-tested |
-| Memory bank (Memp formats, Key=Query retrieval, legacy rendering, leakage guards) and conditions I1–I5 | `src/memory/bank.py`, `conditions.py`, `embed.py` | Unit-tested on MockEnv; **not yet wired into the runner config** |
+| Memory bank (Memp formats, Key=Query retrieval, legacy rendering, leakage guards) and conditions I1–I5 | `src/memory/bank.py`, `conditions.py`, `embed.py` | Wired into the runner (`src/memory/factory.py`; config blocks `drift`, `memory`, `mfr`); end-to-end mock test |
 | ScienceWorld env + template prompt | `src/agent/envs.py` (`ScienceWorldEnv`), `src/agent/agent.py` | Works on Kaggle |
 
 ## Runs so far (results archived on HF `Mujtabaai/memp-checkpoints`, `runs/<name>/`)
@@ -36,9 +36,8 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 - Nothing right now. (ScienceWorld prompt frozen 2026-12-23: hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`.)
 
 ## Next steps, in order
-1. ~~Memory bank~~ (done; see `docs/method.md` §4b).
-2. Wire conditions I0–I5 (no memory, raw, exact repair, MFR, ground, MFR+ground) and drift levels into the runner config (`memory`, `drift`, `repair`, `ground` blocks of `docs/method.md` §6: load the bank file, wrap the env in `DriftEnv`, save/load the MFR inferred map as JSON, run `check_no_leak` on the plan before starting); log cost fields (extra LLM calls and tokens). Mock tests for each.
-3. `docs/models.md`: current open models that fit 2×T4, licences, embedding model.
-4. `docs/experiment_plan.md`: design (reduced design A ≈ 250 session-hours; see `docs/phase2_gaps.md`), ScienceWorld task selection and drift families, `scripts/power.py` power analysis, compute budget, memory construction plan; check whether MemP's released memory pool is available.
-5. **Decision Gate 3:** stop and present the plan, options and recommendation before any big run.
-6. First big runs after Gate 3: memory construction on ALFWorld train games, then the H0-check (MATE reproduction) under legacy drift.
+1. E1 `alf_mem_build_v1` launched 2026-12-23 (one ~8 h session). When COMPLETE: download output (`kaggle kernels output`), build the bank and MFR maps locally (write `tools/build_bank.py`, `tools/build_mfr_maps.py`), commit them under `data/`, report E1 (success rate, bank size, MFR precision/recall per drift level).
+2. Choose the retrieval embedder (`docs/models.md`), write `configs/alf_h0_legacy.yaml`, register and launch E2.
+3. E3–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
+4. SciDrift grammar for ScienceWorld, then E6.
+5. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.
