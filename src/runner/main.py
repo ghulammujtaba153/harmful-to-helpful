@@ -26,11 +26,21 @@ from pathlib import Path
 
 import yaml
 
-from agent.agent import PROMPT_HASH, SCIWORLD_PROMPT_HASH, run_episode
+from agent.agent import FORMATS_PROMPT_HASH, PROMPT_HASH, SCIWORLD_PROMPT_HASH, run_episode
 
 
 def prompt_hash(cfg: dict) -> str:
-    return SCIWORLD_PROMPT_HASH if cfg["env"].get("type") == "scienceworld" else PROMPT_HASH
+    if cfg["env"].get("type") == "scienceworld":
+        return SCIWORLD_PROMPT_HASH
+    return FORMATS_PROMPT_HASH if cfg["env"].get("action_view") == "formats" else PROMPT_HASH
+
+
+def command_formats(cfg: dict) -> list[str] | None:
+    """env.action_view: formats -> the env grammar's command templates (X, Y slots)."""
+    if cfg["env"].get("action_view", "admissible") != "formats":
+        return None
+    g = env_grammar(cfg)
+    return [t.format(a="X", b="Y") for tid, t in g.templates.items() if tid != "help"]
 from agent.envs import make_env
 from agent.llm import LLMClient
 from drift.env import DriftEnv
@@ -143,6 +153,7 @@ def _init_worker(url_queue, cfg: dict) -> None:
         env=env,
         max_steps=env_cfg.get("max_steps", 50),
         log_admissible=bool(env_cfg.get("log_admissible", False)),
+        command_formats=command_formats(cfg),
         llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
                       top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
                       stop=model_cfg.get("stop", ["\nObservation:"])),
@@ -153,7 +164,7 @@ def _init_worker(url_queue, cfg: dict) -> None:
 def _play(ep: dict) -> dict:
     out = run_episode(_W["env"], ep["game"], _W["llm"], max_steps=_W["max_steps"],
                       seed=episode_seed(ep["seed"], ep["episode_id"]), condition=_W["conditions"][ep["condition"]],
-                      log_admissible=_W["log_admissible"])
+                      log_admissible=_W["log_admissible"], command_formats=_W["command_formats"])
     out["worker"] = _W["url"]
     return out
 

@@ -38,7 +38,22 @@ Action templates (OBJ / LOCATION = an object or place you have seen):
 {valid}
 What is your next action?"""
 
+# Diagnostic arm D1 (ALFWorld): command formats instead of the admissible-command list
+FORMATS_SYSTEM_PROMPT = """You are an agent in a text-based household environment.
+Each turn, reply with exactly two lines:
+Think: <one short sentence of reasoning>
+Action: <one command, written exactly in one of the command formats>"""
+
+FORMATS_STEP = """{memory}Task: {task}
+{history}Observation: {obs}
+
+Command formats (X, Y = an object or receptacle you have seen, with its number, e.g. "apple 1"):
+{admissible}
+
+What is your next action?"""
+
 PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest()[:12]
+FORMATS_PROMPT_HASH = hashlib.sha256((FORMATS_SYSTEM_PROMPT + FORMATS_STEP).encode()).hexdigest()[:12]
 SCIWORLD_PROMPT_HASH = hashlib.sha256((SCIWORLD_SYSTEM_PROMPT + TEMPLATE_STEP).encode()).hexdigest()[:12]
 
 SCIWORLD_MAX_VALID = 100
@@ -87,6 +102,7 @@ def run_episode(
     condition=None,
     history_window: int = 30,
     log_admissible: bool = False,
+    command_formats: list[str] | None = None,
 ) -> dict:
     """Play one game. `condition.prepare` sees the first observation (retrieval key)."""
     t0 = time.monotonic()
@@ -116,8 +132,12 @@ def run_episode(
                     shown_obs += SCIWORLD_CLOSEST + "; ".join(near)
             view = sciworld_valid_view(obs.admissible)
             fmt["valid"] = (SCIWORLD_VALID_HEADER + "\n".join(f"- {v}" for v in view) + "\n") if view else ""
-        prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(obs=shown_obs, **fmt)
-        system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT
+        if command_formats and not templated:      # D1: formats only, no admissible list
+            fmt["admissible"] = "\n".join(f"- {f}" for f in command_formats)
+            prompt, system = FORMATS_STEP.format(obs=shown_obs, **fmt), FORMATS_SYSTEM_PROMPT
+        else:
+            prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(obs=shown_obs, **fmt)
+            system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT
         reply = llm.chat(
             [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             seed=(seed * 1_000_003 + step) % 2**31,

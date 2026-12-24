@@ -14,3 +14,8 @@ def test_sciworld_prompt_frozen():
 def test_sciworld_prompt_extras_frozen():
     from agent.agent import SCIWORLD_EXTRA_HASH
     assert SCIWORLD_EXTRA_HASH == "91ada6f9babf"
+
+
+def test_formats_arm_prompt_frozen():
+    from agent.agent import FORMATS_PROMPT_HASH
+    assert FORMATS_PROMPT_HASH == "d523419635c5"

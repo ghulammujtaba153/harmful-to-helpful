@@ -1,0 +1,46 @@
+# Diagnostic D1 (after the failed H0-check in E2; preregistration: stop and diagnose).
+# Identical to E2 (configs/alf_h0_legacy.yaml) except the prompt: the agent sees the current
+# command FORMATS (e.g. "move X to Y") instead of the list of admissible commands, so it
+# knows the current wording but cannot copy an exact valid command. Question: does raw
+# legacy-wording memory then hurt (MATE's direction)? Conditions: no_memory, raw, exact.
+run_name: alf_d1_formats_v1
+model:
+  name: qwen2.5:14b
+  server: ollama
+  base_url: http://127.0.0.1:11434/v1
+  base_urls:
+    - http://127.0.0.1:11434/v1
+    - http://127.0.0.1:11435/v1
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 256
+  num_ctx: 16384
+env:
+  type: alfworld
+  max_steps: 50
+  action_view: formats   # D1: command formats instead of the admissible-command list
+drift:
+  env: none
+  seed: 0
+memory:
+  bank: data/banks/alf_train_v1.jsonl
+  grammar: legacy
+  format: trajectory
+  top_k: 1
+  embedder: {type: ollama, model: "nomic-embed-text:v1.5", prefix: "search_query: "}
+mfr:
+  map: data/maps/legacy_s0.json
+splits:
+  unseen:
+    source: test
+    stratify: true
+conditions: [no_memory, raw, exact]
+seeds: [0]
+checkpoint:
+  backend: hf
+  repo_id: Mujtabaai/memp-checkpoints
+  upload_interval_s: 600
+time_budget_s: 40500
+kaggle:
+  owner: saminaakbar
+  kernel_slug: memp-runner
