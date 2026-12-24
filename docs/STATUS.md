@@ -34,7 +34,7 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 
 ## Waiting on the human
 - **Decision after the failed H0-check:** which diagnostic to run before E3 (options in docs/progress.md, 2026-12-24 E2 entry).
-- (Earlier: (ScienceWorld prompt frozen 2026-12-23: hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`.))
+- Done earlier: ScienceWorld prompt frozen 2026-12-23 (hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`).
 
 ## Next steps, in order
 1. E1 done (243/500 = 48.6% no-memory success on train; bank `data/banks/alf_train_v1.jsonl`, 243 memories; MFR maps `data/maps/*_s0.json`, report `data/maps/report_s0.json`).
