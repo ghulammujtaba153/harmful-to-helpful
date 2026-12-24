@@ -36,8 +36,8 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 - Nothing right now. (ScienceWorld prompt frozen 2026-12-23: hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`.)
 
 ## Next steps, in order
-1. E1 `alf_mem_build_v1` launched 2026-12-23 (one ~8 h session). When COMPLETE: download output (`kaggle kernels output`), build the bank and MFR maps locally (write `tools/build_bank.py`, `tools/build_mfr_maps.py`), commit them under `data/`, report E1 (success rate, bank size, MFR precision/recall per drift level).
-2. Choose the retrieval embedder (`docs/models.md`), write `configs/alf_h0_legacy.yaml`, register and launch E2.
+1. E1 done (243/500 = 48.6% no-memory success on train; bank `data/banks/alf_train_v1.jsonl`, 243 memories; MFR maps `data/maps/*_s0.json`, report `data/maps/report_s0.json`).
+2. E2 `alf_h0_legacy_v1` launched 2026-12-24 (embedder fixed in docs/models.md). If a session ends PARTIAL, resume by pushing again with `[run:configs/alf_h0_legacy.yaml]` (finished episodes are pulled from HF). When COMPLETE: download, analyse (success per condition, Wilson CIs, McNemar raw vs no_memory and exact vs raw), report.
 3. E3–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
 4. SciDrift grammar for ScienceWorld, then E6.
 5. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.

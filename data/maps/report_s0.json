@@ -1,0 +1,30 @@
+{
+  "legacy": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "n_mapped": 12,
+    "n_old": 12,
+    "wrong": {}
+  },
+  "low": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "n_mapped": 12,
+    "n_old": 12,
+    "wrong": {}
+  },
+  "medium": {
+    "precision": 1.0,
+    "recall": 0.833,
+    "n_mapped": 10,
+    "n_old": 12,
+    "wrong": {}
+  },
+  "high": {
+    "precision": 1.0,
+    "recall": 0.583,
+    "n_mapped": 7,
+    "n_old": 12,
+    "wrong": {}
+  }
+}

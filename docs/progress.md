@@ -69,3 +69,10 @@
 - Human: "run all experiments on Kaggle and provide results" → Gate 3 decision (docs/decisions.md); queue in `docs/experiment_plan.md` (E1–E5 ≈ 196 GPU-h, E6 ScienceWorld later). Runner wired for memory + drift (`src/memory/factory.py`; leakage check before any episode; admissible-list logging for MFR; kernel packs `data/` and pulls an Ollama embedder if configured; runner v0.6.0). 100 tests pass.
 - E1 `alf_mem_build_v1` registered and launched: 500 stratified ALFWorld train games, no memory.
 - While E1 runs: `tools/build_bank.py`, `tools/build_mfr_maps.py` (MFR maps induced from E1 logs, scored against ground truth), retrieval embedder fixed in `docs/models.md` (`nomic-embed-text:v1.5`, prefix `search_query: `), E2 config `configs/alf_h0_legacy.yaml` ready (needs E1's bank and legacy map). 102 tests pass.
+
+## 2026-12-24 — E1 complete; E2 launched
+- E1 `alf_mem_build_v1` COMPLETE 500/500 (commit 2f32224, ≈7.5 session-h): no-memory success on 500 stratified **train** games 243/500 = 48.6% (Wilson 44.2–53.0). By type: pick_and_place 60/84, look_at_obj 46/84, clean 41/83, heat 38/83, cool 33/83, pick_two 25/83. Mean 33.8 steps; 32% of commands rejected. Training data only, not an evaluation result.
+- Bank `data/banks/alf_train_v1.jsonl`: 243 memories (one per solved game), mean 13.3 steps after removing rejected steps.
+- MFR maps induced from E1's admissible-command logs, scored against the ground truth (template precision / recall): legacy 1.00/1.00, low 1.00/1.00, medium 1.00/0.83, high 1.00/0.58 (12 templates). No wrong mappings; unmatched templates are left unmapped (their memory actions get dropped).
+- The background watcher was stopped by Claude Code for low laptop memory; Kaggle was unaffected.
+- E2 `alf_h0_legacy_v1` registered and launched.

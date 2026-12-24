@@ -90,5 +90,6 @@ and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
 
 | Date | Change | Reason |
 |---|---|---|
+| 2026-12-24 | MFR used without its LLM fallback in E2/E3 | Maps are induced offline from E1 logs, where no LLM is available; with the fallback off MFR made no wrong mappings (legacy/low recall 1.0, medium 0.83, high 0.58). The fallback becomes an ablation |
 | 2026-12-23 | Power analysis run after E2/E3 instead of before Gate 3 | Human instructed to run all experiments; eval sets are the full ALFWorld splits, so n is fixed except for seeds |
 | 2026-12-23 | ScienceWorld prompt designed and frozen after two feasibility runs (train variations only, not paper data) | First prompt: 111 rejected commands and 5 wrong-focus failures out of 10 games |
