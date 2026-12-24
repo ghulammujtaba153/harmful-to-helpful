@@ -77,3 +77,4 @@
 - The background watcher was stopped by Claude Code for low laptop memory; Kaggle was unaffected.
 - E2 `alf_h0_legacy_v1` registered and launched.
 - E2 session 1 failed before any episode (Kaggle ERROR, ~20 min, ≈0.3 GPU-h): each worker embedded all 243 memory tasks in one `/api/embed` call while nomic-embed-text was still loading; the 120 s timeout expired. Fix (runner v0.6.1): batches of 16, 600 s timeout, 3 retries, and the kernel warms up the embedder on both GPUs at setup. E2 relaunched under the same run name (0 episodes had finished).
+- E2 relaunch running (status RUNNING at 30 min, past the old failure point). Wrote `scripts/analyze.py` (Wilson CIs, exact McNemar + Holm, paired bootstrap, by task type) with tests.
