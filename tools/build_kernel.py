@@ -29,7 +29,7 @@ PACKED = ["src", "configs", "data", "requirements-kaggle.txt"]  # data/: memory 
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.6.0"
+RUNNER_VERSION = "0.6.1"
 SCIWORLD_VERSION = "1.2.3"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.
@@ -147,6 +147,9 @@ for name in {pulls!r}:
 for host in HOSTS:
     requests.post(f"http://{{host}}/api/generate", json={{"model": "{model["name"]}", "prompt": "hi",
                   "options": {{"num_predict": 1}}}}, timeout=600).raise_for_status()
+    for emb in {pulls[1:]!r}:  # retrieval embedder: load it next to the agent model
+        requests.post(f"http://{{host}}/api/embed", json={{"model": emb, "input": ["hi"]}},
+                      timeout=600).raise_for_status()
 subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv"])
 '''))
     cells.append(_code(f'''

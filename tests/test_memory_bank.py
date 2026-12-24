@@ -185,3 +185,29 @@ def test_ollama_embedder_request(monkeypatch):
     assert e.embed(["put a mug in sink"]) == [[0.6, 0.8]]
     assert sent["url"] == "http://h:11434/api/embed"
     assert sent["json"]["input"] == ["search_query: put a mug in sink"]
+
+
+def test_ollama_embedder_batches_and_retries(monkeypatch):
+    from memory import embed
+    calls = []
+
+    class R:
+        def __init__(self, n):
+            self.n = n
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"embeddings": [[1.0, 0.0]] * self.n}
+
+    def post(url, json, timeout):
+        calls.append(len(json["input"]))
+        if len(calls) == 1:
+            raise embed.requests.Timeout("model loading")
+        return R(len(json["input"]))
+    monkeypatch.setattr(embed.requests, "post", post)
+    monkeypatch.setattr(embed.time, "sleep", lambda s: None)
+    e = embed.OllamaEmbedder("http://h:11434/v1", "m", batch=16)
+    assert len(e.embed(["t"] * 40)) == 40
+    assert calls == [16, 16, 16, 8]

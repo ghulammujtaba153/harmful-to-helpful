@@ -76,3 +76,4 @@
 - MFR maps induced from E1's admissible-command logs, scored against the ground truth (template precision / recall): legacy 1.00/1.00, low 1.00/1.00, medium 1.00/0.83, high 1.00/0.58 (12 templates). No wrong mappings; unmatched templates are left unmapped (their memory actions get dropped).
 - The background watcher was stopped by Claude Code for low laptop memory; Kaggle was unaffected.
 - E2 `alf_h0_legacy_v1` registered and launched.
+- E2 session 1 failed before any episode (Kaggle ERROR, ~20 min, ≈0.3 GPU-h): each worker embedded all 243 memory tasks in one `/api/embed` call while nomic-embed-text was still loading; the 120 s timeout expired. Fix (runner v0.6.1): batches of 16, 600 s timeout, 3 retries, and the kernel warms up the embedder on both GPUs at setup. E2 relaunched under the same run name (0 episodes had finished).

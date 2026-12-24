@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+import time
 
 import requests
 
@@ -42,15 +43,30 @@ class OllamaEmbedder:
     """`prefix` is prepended to every text (nomic-embed-text requires a task prefix; Memp's
     retrieval is task-to-task, so keys and queries get the same one)."""
 
-    def __init__(self, base_url: str, model: str, prefix: str = "", timeout: float = 120):
+    def __init__(self, base_url: str, model: str, prefix: str = "", timeout: float = 600,
+                 batch: int = 16, retries: int = 3):
         self.url = base_url.rstrip("/").removesuffix("/v1") + "/api/embed"
         self.model, self.prefix, self.timeout, self.name = model, prefix, timeout, f"ollama:{model}"
+        self.batch, self.retries = batch, retries
+
+    def _post(self, texts: list[str]) -> list[list[float]]:
+        last = None
+        for attempt in range(self.retries):
+            try:
+                r = requests.post(self.url, json={"model": self.model, "input": [self.prefix + t for t in texts]},
+                                  timeout=self.timeout)
+                r.raise_for_status()
+                return [_norm(v) for v in r.json()["embeddings"]]
+            except requests.RequestException as e:   # first call may wait for the model to load
+                last = e
+                time.sleep(5 * (attempt + 1))
+        raise RuntimeError(f"embedding failed after {self.retries} tries") from last
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        r = requests.post(self.url, json={"model": self.model, "input": [self.prefix + t for t in texts]},
-                          timeout=self.timeout)
-        r.raise_for_status()
-        return [_norm(v) for v in r.json()["embeddings"]]
+        out = []
+        for i in range(0, len(texts), self.batch):
+            out += self._post(texts[i:i + self.batch])
+        return out
 
 
 def make_embedder(cfg: dict | None):
