@@ -33,11 +33,12 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 - Commits: message via a file written with Python (no BOM), `git commit -F`, ending with the Co-Authored-By line. Push via PowerShell.
 
 ## Waiting on the human
-- Nothing right now. (ScienceWorld prompt frozen 2026-12-23: hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`.)
+- **Decision after the failed H0-check:** which diagnostic to run before E3 (options in docs/progress.md, 2026-12-24 E2 entry).
+- (Earlier: (ScienceWorld prompt frozen 2026-12-23: hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`.))
 
 ## Next steps, in order
 1. E1 done (243/500 = 48.6% no-memory success on train; bank `data/banks/alf_train_v1.jsonl`, 243 memories; MFR maps `data/maps/*_s0.json`, report `data/maps/report_s0.json`).
-2. E2 `alf_h0_legacy_v1` launched 2026-12-24 (embedder fixed in docs/models.md). If a session ends PARTIAL, resume by pushing again with `[run:configs/alf_h0_legacy.yaml]` (finished episodes are pulled from HF). When COMPLETE: download, analyse (success per condition, Wilson CIs, McNemar raw vs no_memory and exact vs raw), report.
+2. E2 done: **H0-check NOT reproduced** (results/e2_h0_legacy.md). Raw legacy memory 57.5% vs no memory 55.2% (+2.2, p=0.72); exact repair = raw (57.5%); MFR 56.0%. Preregistration: stop and diagnose before H1–H3. **E3 is on hold** until the human decides the diagnostic (see docs/progress.md 2026-12-24).
 3. E3–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
 4. SciDrift grammar for ScienceWorld, then E6.
 5. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.
