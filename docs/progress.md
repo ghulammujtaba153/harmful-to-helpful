@@ -99,3 +99,13 @@
 - Decision needed from the human: how to set up E3 (see STATUS.md).
 - Human: "do it" → diagnostic D3 built and launched. D1's prompt plus one fixed solved **train** example per task type, in the current wording, placed before any retrieved memory. Examples: `data/fewshot/alf_fewshot_v1.json` (built by `tools/build_fewshot.py` from the E1 bank; rule: median-length trajectory per type, ties by id; 8–19 steps). The same example is used for every game of that type and in every condition, so the paired comparisons stay clean. Prompt hash for D3 = hash(formats, few-shot block `8ea51d6a2eb0`, file `861fcf73bd7f`) = `59dee4278fe0`. Config `configs/alf_d3_fewshot.yaml` (no_memory/raw/exact, 402 episodes). Registered, logged as a deviation.
 
+## 2026-12-25 — D3 complete: the H0-check reproduces
+- **D3 `alf_d3_fewshot_v1` COMPLETE 402/402** (commit fde7294, 05:34–10:53 UTC, ≈5.3 session-h). D1 + one fixed train example per task type. Tables: `results/d3_fewshot.md` (+ .json).
+  - no memory 54/134 = 40.3% (32.4–48.8); **raw legacy memory 37/134 = 27.6% (20.7–35.7)**; exact repair 73/134 = 54.5% (46.0–62.7).
+  - Paired, exact McNemar, Holm over 3: **raw − no memory −12.7 points (16 vs 33, p=0.021, Holm 0.021; bootstrap −23.1 to −3.0)**; exact − raw +26.9 (46 vs 10, Holm p<0.0001); exact − no memory +14.2 (30 vs 11, Holm p=0.009).
+  - Legacy `put X in/on Y` commands: raw 492 in 82/134 episodes; no memory 301 in 42 (the model's own prior); exact 128 in 21.
+  - Biggest raw losses: pick_and_place 5/24 vs 13/24 no memory; clean 5/31 vs 16/31. look_at_obj (no `put` step) unaffected (12 vs 10).
+  - Reading: with the usual ALFWorld protocol (no admissible list, one worked example), stale-wording memory **hurts** (MATE's direction, smaller size: −12.7 vs MATE's −52), and repairing the wording turns it into a gain over no memory. In E2 the admissible list masked both effects. Diagnostic, not confirmatory: D3's protocol was chosen after seeing E2 and D1 (logged in the preregistration deviations).
+- GPU-hours this week: ~30.
+- Decision needed from the human: adopt the D3 protocol for E3–E5 (see STATUS.md).
+
