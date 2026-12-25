@@ -1,6 +1,6 @@
 # Current status: read this first when resuming
 
-Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). Decisions: `docs/decisions.md`. Rules: `RESEARCH_MASTER_PROMPT.md` and `CLAUDE.md`.
+Last updated: 2026-12-25. History: `docs/progress.md` (one entry per session). Decisions: `docs/decisions.md`. Rules: `RESEARCH_MASTER_PROMPT.md` and `CLAUDE.md`.
 
 ## Where the project is
 - **Experiments running (Phase 5).** Gates 1–3 decided (Gate 3 by the human's instruction to run all experiments; `docs/decisions.md`). Run queue E1–E6 with costs: **`docs/experiment_plan.md`**. Check `runs/REGISTRY.md` for what is running.
@@ -24,6 +24,9 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 | `phase0_baseline_check` | `configs/phase0_baseline.yaml` | ALFWorld no memory, 10/20 = 50.0% (Wilson CI 29.9–70.1) | No (pipeline check) |
 | `phase3_sciworld_feasibility` | `configs/sciworld_feasibility.yaml` (old prompt) | 1/10 solved; 111 rejected commands; 5 wrong-focus failures | No |
 | `phase3_sciworld_feasibility_v2` | same config, new prompt | 3/10 solved; 0 wrong-focus; 137 rejections (two-object commands); ~70 episodes/h | No |
+| `alf_mem_build_v1` (E1) | `configs/alf_memory_build.yaml` | 243/500 train solved → bank of 243 memories | Training data |
+| `alf_h0_legacy_v1` (E2) | `configs/alf_h0_legacy.yaml` | no mem 55.2%, raw 57.5%, exact 57.5%, MFR 56.0%; all n.s. (`results/e2_h0_legacy.md`) | Yes (H0-check) |
+| `alf_d1_formats_v1` (D1) | `configs/alf_d1_formats.yaml` | no mem 4.5%, raw 9.0%, exact 26.1%; exact−raw +17.2, Holm p=0.0016 (`results/d1_formats.md`) | Diagnostic |
 
 ## How to run things
 - A Kaggle run starts **only** when a pushed commit message contains `[run]` (default config) or `[run:configs/<file>.yaml]`. GitHub Actions runs the tests, builds the kernel and pushes it to `saminaakbar/memp-runner`.
@@ -33,12 +36,13 @@ Last updated: 2026-12-23. History: `docs/progress.md` (one entry per session). D
 - Commits: message via a file written with Python (no BOM), `git commit -F`, ending with the Co-Authored-By line. Push via PowerShell.
 
 ## Waiting on the human
-- **Decision after the failed H0-check:** which diagnostic to run before E3 (options in docs/progress.md, 2026-12-24 E2 entry).
+- **Decision after D1 (2026-12-25):** which protocol E3 uses. (a) Keep the admissible list (E2 setting: memory and repair have no measurable effect). (b) Use the formats prompt (D1 setting: repair matters, +17 points, but no-memory baseline 4.5%). (c) First run D3 = D1 with top-k memories (MemP uses 10) or more steps. Any choice is a logged preregistration deviation.
 - Done earlier: ScienceWorld prompt frozen 2026-12-23 (hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`).
 
 ## Next steps, in order
 1. E1 done (243/500 = 48.6% no-memory success on train; bank `data/banks/alf_train_v1.jsonl`, 243 memories; MFR maps `data/maps/*_s0.json`, report `data/maps/report_s0.json`).
 2. E2 done: **H0-check NOT reproduced** (results/e2_h0_legacy.md). Raw legacy memory 57.5% vs no memory 55.2% (+2.2, p=0.72); exact repair = raw (57.5%); MFR 56.0%. Preregistration: stop and diagnose before H1–H3. **E3 is on hold** until the human decides the diagnostic (see docs/progress.md 2026-12-24).
-3. E3–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
-4. SciDrift grammar for ScienceWorld, then E6.
-5. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.
+3. D1 done (results/d1_formats.md): formats prompt, no admissible list. no memory 4.5%, raw 9.0%, exact 26.1%; exact − raw +17.2 (Holm p=0.0016); raw − no memory +4.5 (p=0.21). H0-check still not met (floor effect). E3 waits on the human's protocol decision.
+4. E3–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
+5. SciDrift grammar for ScienceWorld, then E6.
+6. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.
