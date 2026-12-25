@@ -36,7 +36,7 @@ Last updated: 2026-12-25. History: `docs/progress.md` (one entry per session). D
 - Commits: message via a file written with Python (no BOM), `git commit -F`, ending with the Co-Authored-By line. Push via PowerShell.
 
 ## Waiting on the human
-- **Decision after D1 (2026-12-25):** which protocol E3 uses. (a) Keep the admissible list (E2 setting: memory and repair have no measurable effect). (b) Use the formats prompt (D1 setting: repair matters, +17 points, but no-memory baseline 4.5%). (c) First run D3 = D1 with top-k memories (MemP uses 10) or more steps. Any choice is a logged preregistration deviation.
+- **D3 running (2026-12-25, human chose option c):** D1 + one fixed example per task type (`configs/alf_d3_fewshot.yaml`). After it: decide E3's protocol with the human.
 - Done earlier: ScienceWorld prompt frozen 2026-12-23 (hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`).
 
 ## Next steps, in order

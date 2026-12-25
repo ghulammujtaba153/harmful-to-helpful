@@ -52,6 +52,10 @@ Command formats (X, Y = an object or receptacle you have seen, with its number, 
 
 What is your next action?"""
 
+# Diagnostic arm D3 (ALFWorld): D1 plus one fixed solved train example of the same task type
+FEWSHOT_BLOCK = "Example of a solved task of the same type:\n{example}\n\n"
+FEWSHOT_BLOCK_HASH = hashlib.sha256(FEWSHOT_BLOCK.encode()).hexdigest()[:12]
+
 PROMPT_HASH = hashlib.sha256((SYSTEM_PROMPT + STEP_TEMPLATE).encode()).hexdigest()[:12]
 FORMATS_PROMPT_HASH = hashlib.sha256((FORMATS_SYSTEM_PROMPT + FORMATS_STEP).encode()).hexdigest()[:12]
 SCIWORLD_PROMPT_HASH = hashlib.sha256((SCIWORLD_SYSTEM_PROMPT + TEMPLATE_STEP).encode()).hexdigest()[:12]
@@ -93,6 +97,12 @@ def parse_action(text: str) -> str:
     return re.sub(r"\s+", " ", raw.rstrip(".")).lower()
 
 
+def alf_task_type(game_id: str) -> str:
+    """'valid_unseen/pick_and_place_simple-Mug-None-Shelf-1/trial_x' -> 'pick_and_place_simple'."""
+    parts = game_id.split("/")
+    return (parts[1] if len(parts) > 1 else parts[0]).split("-")[0]
+
+
 def run_episode(
     env,
     game_id: str,
@@ -103,6 +113,7 @@ def run_episode(
     history_window: int = 30,
     log_admissible: bool = False,
     command_formats: list[str] | None = None,
+    fewshot: dict[str, str] | None = None,
 ) -> dict:
     """Play one game. `condition.prepare` sees the first observation (retrieval key)."""
     t0 = time.monotonic()
@@ -110,6 +121,12 @@ def run_episode(
     task = obs.task
     mem = condition.prepare(game_id, obs.text, task, admissible=obs.admissible) if condition is not None else None
     memory_text = mem.text if mem else ""
+    example = ""
+    if fewshot:
+        ttype = alf_task_type(game_id)
+        if ttype not in fewshot:
+            raise KeyError(f"no few-shot example for task type {ttype!r}")
+        example = FEWSHOT_BLOCK.format(example=fewshot[ttype])
     steps: list[dict] = []
     tokens_in = tokens_out = calls = invalid = 0
     won = False
@@ -134,7 +151,7 @@ def run_episode(
             fmt["valid"] = (SCIWORLD_VALID_HEADER + "\n".join(f"- {v}" for v in view) + "\n") if view else ""
         if command_formats and not templated:      # D1: formats only, no admissible list
             fmt["admissible"] = "\n".join(f"- {f}" for f in command_formats)
-            prompt, system = FORMATS_STEP.format(obs=shown_obs, **fmt), FORMATS_SYSTEM_PROMPT
+            prompt, system = example + FORMATS_STEP.format(obs=shown_obs, **fmt), FORMATS_SYSTEM_PROMPT
         else:
             prompt = (TEMPLATE_STEP if templated else STEP_TEMPLATE).format(obs=shown_obs, **fmt)
             system = SCIWORLD_SYSTEM_PROMPT if templated else SYSTEM_PROMPT

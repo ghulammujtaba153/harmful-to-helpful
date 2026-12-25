@@ -19,3 +19,12 @@ def test_sciworld_prompt_extras_frozen():
 def test_formats_arm_prompt_frozen():
     from agent.agent import FORMATS_PROMPT_HASH
     assert FORMATS_PROMPT_HASH == "d523419635c5"
+
+
+def test_fewshot_arm_frozen():
+    """D3 (2026-12-25): the few-shot block and the example file are frozen."""
+    import hashlib
+    from agent.agent import FEWSHOT_BLOCK_HASH
+    assert FEWSHOT_BLOCK_HASH == "8ea51d6a2eb0"
+    with open("data/fewshot/alf_fewshot_v1.json", "rb") as f:
+        assert hashlib.sha256(f.read()).hexdigest()[:12] == "861fcf73bd7f"

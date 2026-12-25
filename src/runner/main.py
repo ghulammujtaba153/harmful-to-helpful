@@ -26,13 +26,36 @@ from pathlib import Path
 
 import yaml
 
-from agent.agent import FORMATS_PROMPT_HASH, PROMPT_HASH, SCIWORLD_PROMPT_HASH, run_episode
+from agent.agent import (FEWSHOT_BLOCK_HASH, FORMATS_PROMPT_HASH, PROMPT_HASH, SCIWORLD_PROMPT_HASH,
+                         run_episode)
 
 
-def prompt_hash(cfg: dict) -> str:
+def fewshot_file(cfg: dict, root: str | Path = ".") -> Path | None:
+    p = cfg["env"].get("fewshot")
+    return (Path(root) / p) if p else None
+
+
+def load_fewshot(cfg: dict, root: str | Path = ".") -> dict[str, str] | None:
+    """env.fewshot (D3): JSON file of one fixed example per task type; formats view only."""
+    p = fewshot_file(cfg, root)
+    if p is None:
+        return None
+    if cfg["env"].get("action_view") != "formats":
+        raise ValueError("env.fewshot is only defined for env.action_view: formats")
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)["examples"]
+
+
+def prompt_hash(cfg: dict, root: str | Path | None = None) -> str:
     if cfg["env"].get("type") == "scienceworld":
         return SCIWORLD_PROMPT_HASH
-    return FORMATS_PROMPT_HASH if cfg["env"].get("action_view") == "formats" else PROMPT_HASH
+    if cfg["env"].get("action_view") != "formats":
+        return PROMPT_HASH
+    p = fewshot_file(cfg, root if root is not None else cfg.get("_code_root", "."))
+    if p is None:
+        return FORMATS_PROMPT_HASH
+    file_hash = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
+    return hashlib.sha256(f"{FORMATS_PROMPT_HASH}|{FEWSHOT_BLOCK_HASH}|{file_hash}".encode()).hexdigest()[:12]
 
 
 def command_formats(cfg: dict) -> list[str] | None:
@@ -154,6 +177,7 @@ def _init_worker(url_queue, cfg: dict) -> None:
         max_steps=env_cfg.get("max_steps", 50),
         log_admissible=bool(env_cfg.get("log_admissible", False)),
         command_formats=command_formats(cfg),
+        fewshot=load_fewshot(cfg, cfg.get("_code_root", ".")),
         llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
                       top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
                       stop=model_cfg.get("stop", ["\nObservation:"])),
@@ -164,7 +188,7 @@ def _init_worker(url_queue, cfg: dict) -> None:
 def _play(ep: dict) -> dict:
     out = run_episode(_W["env"], ep["game"], _W["llm"], max_steps=_W["max_steps"],
                       seed=episode_seed(ep["seed"], ep["episode_id"]), condition=_W["conditions"][ep["condition"]],
-                      log_admissible=_W["log_admissible"], command_formats=_W["command_formats"])
+                      log_admissible=_W["log_admissible"], command_formats=_W["command_formats"], fewshot=_W["fewshot"])
     out["worker"] = _W["url"]
     return out
 
@@ -183,6 +207,7 @@ def run(cfg: dict, runs_root: Path, max_episodes: int | None = None, budget_s: f
     run_name = cfg["run_name"]
     run_dir = Path(runs_root) / run_name
     code_root = code_root or Path(__file__).resolve().parents[2]
+    cfg = {**cfg, "_code_root": str(code_root)}
 
     ck = checkpoint or cfg["checkpoint"]
     sync = CheckpointSync(make_backend(ck), run_name, run_dir, interval_s=ck.get("upload_interval_s", 600))

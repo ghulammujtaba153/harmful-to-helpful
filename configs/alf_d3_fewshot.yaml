@@ -1,0 +1,48 @@
+# Diagnostic D3 (after D1). Identical to D1 (configs/alf_d1_formats.yaml) except: the prompt
+# also holds one fixed solved TRAIN example of the game's task type, in the current wording
+# (data/fewshot/alf_fewshot_v1.json, median-length E1 trajectory per type; tools/build_fewshot.py).
+# This is the usual ALFWorld protocol (ReAct, MemP: no admissible list, worked examples).
+# Question: with a realistic no-memory baseline, does raw legacy-wording memory fall below
+# no memory (H0-check), and does exact repair still help? Conditions: no_memory, raw, exact.
+run_name: alf_d3_fewshot_v1
+model:
+  name: qwen2.5:14b
+  server: ollama
+  base_url: http://127.0.0.1:11434/v1
+  base_urls:
+    - http://127.0.0.1:11434/v1
+    - http://127.0.0.1:11435/v1
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 256
+  num_ctx: 16384
+env:
+  type: alfworld
+  max_steps: 50
+  action_view: formats   # command formats instead of the admissible-command list (as D1)
+  fewshot: data/fewshot/alf_fewshot_v1.json   # D3: one fixed example per task type
+drift:
+  env: none
+  seed: 0
+memory:
+  bank: data/banks/alf_train_v1.jsonl
+  grammar: legacy
+  format: trajectory
+  top_k: 1
+  embedder: {type: ollama, model: "nomic-embed-text:v1.5", prefix: "search_query: "}
+mfr:
+  map: data/maps/legacy_s0.json
+splits:
+  unseen:
+    source: test
+    stratify: true
+conditions: [no_memory, raw, exact]
+seeds: [0]
+checkpoint:
+  backend: hf
+  repo_id: Mujtabaai/memp-checkpoints
+  upload_interval_s: 600
+time_budget_s: 40500
+kaggle:
+  owner: saminaakbar
+  kernel_slug: memp-runner

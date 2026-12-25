@@ -91,6 +91,7 @@ and repair without a known rewrite map (Option A, `docs/phase2_gaps.md`).
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-24 | Diagnostic arm D1 added: ALFWorld prompt with command formats instead of the admissible list (hash `d523419635c5`, frozen in tests/test_frozen.py); the main prompt is unchanged | H0-check failed in E2 (raw legacy memory not below no memory); preregistered rule: stop and diagnose |
+| 2026-12-25 | Diagnostic arm D3 added: D1 prompt plus one fixed solved train example per task type (block hash `8ea51d6a2eb0`, file `data/fewshot/alf_fewshot_v1.json` hash `861fcf73bd7f`; rule: median-length E1 trajectory per type, ties by id; frozen in tests/test_frozen.py) | D1: without the admissible list the no-memory baseline is 4.5%, too low to test the H0-check; worked examples are the usual ALFWorld protocol (ReAct, MemP) |
 | 2026-12-24 | MFR used without its LLM fallback in E2/E3 | Maps are induced offline from E1 logs, where no LLM is available; with the fallback off MFR made no wrong mappings (legacy/low recall 1.0, medium 0.83, high 0.58). The fallback becomes an ablation |
 | 2026-12-23 | Power analysis run after E2/E3 instead of before Gate 3 | Human instructed to run all experiments; eval sets are the full ALFWorld splits, so n is fixed except for seeds |
 | 2026-12-23 | ScienceWorld prompt designed and frozen after two feasibility runs (train variations only, not paper data) | First prompt: 111 rejected commands and 5 wrong-focus failures out of 10 games |
