@@ -102,3 +102,18 @@ def test_fewshot_file_built_from_train_only():
     assert set(d["examples"]) == set(ALF_TYPES)
     assert all(s["id"].startswith("train/") for s in d["sources"].values())
     assert not any(" in/on " in e for e in d["examples"].values())   # current wording only
+
+
+def test_fewshot_rendering_identity_and_drift():
+    from drift.grammar import IDENTITY, make_grammar
+    from runner.main import render_fewshot
+    ex = json.load(open("data/fewshot/alf_fewshot_v1.json", encoding="utf-8"))["examples"]
+    assert render_fewshot(ex, IDENTITY) == ex                     # D3 prompt unchanged
+    g = make_grammar("high", 0)
+    out = render_fewshot(ex, g)
+    heat = out["pick_heat_then_place_in_recep"]
+    assert "> " + g.templates["move"].format(a=g.render_text("apple 1"), b=g.render_text("fridge 1")) in heat
+    for t in out:
+        for line in out[t].split("\n"):
+            if line.startswith("> "):
+                assert g.parse(line[2:]) is not None, line

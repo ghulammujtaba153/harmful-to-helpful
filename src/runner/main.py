@@ -46,6 +46,28 @@ def load_fewshot(cfg: dict, root: str | Path = ".") -> dict[str, str] | None:
         return json.load(f)["examples"]
 
 
+def render_fewshot(examples: dict[str, str] | None, g) -> dict[str, str] | None:
+    """Few-shot examples are written in the canonical wording; under drift they are shown in
+    the env's grammar (they document the current interface, like the command formats):
+    '> action' lines by the exact map, all other lines by entity renaming."""
+    if examples is None:
+        return None
+    from drift.grammar import IDENTITY, translate
+    out = {}
+    for t, text in examples.items():
+        lines = []
+        for line in text.split("\n"):
+            if line.startswith("> "):
+                a = translate(line[2:], IDENTITY, g)
+                if a is None:
+                    raise ValueError(f"few-shot {t}: cannot render {line!r} in {g.name}")
+                lines.append("> " + a)
+            else:
+                lines.append(g.render_text(line))
+        out[t] = "\n".join(lines)
+    return out
+
+
 def prompt_hash(cfg: dict, root: str | Path | None = None) -> str:
     if cfg["env"].get("type") == "scienceworld":
         return SCIWORLD_PROMPT_HASH
@@ -177,7 +199,7 @@ def _init_worker(url_queue, cfg: dict) -> None:
         max_steps=env_cfg.get("max_steps", 50),
         log_admissible=bool(env_cfg.get("log_admissible", False)),
         command_formats=command_formats(cfg),
-        fewshot=load_fewshot(cfg, cfg.get("_code_root", ".")),
+        fewshot=render_fewshot(load_fewshot(cfg, cfg.get("_code_root", ".")), g),
         llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
                       top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
                       stop=model_cfg.get("stop", ["\nObservation:"])),

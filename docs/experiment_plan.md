@@ -17,6 +17,13 @@ HF archive. Free Kaggle GPU quota is usually about 30 h/week, so the queue takes
 
 Total E1–E5 ≈ 12,700 episodes ≈ 196 GPU-hours.
 
+**E3–E5 protocol (decided 2026-12-25, human: "okay"):** the D3 prompt (command formats + one fixed
+train example per task type, both rendered in the env's drifted wording; no admissible list).
+Measured D3 throughput ≈ 76 episodes per session-hour. E3 runs one config per Kaggle run, in the
+order medium → high → low → none (`configs/alf_grid_<level>.yaml`, run names `alf_grid_<level>_v1`);
+medium and high = 1,644 episodes each (≈ 22–24 h, 2–3 sessions), low 1,644, none 822. A run
+cut off at 11h15m resumes by pushing the same `[run:...]` tag again.
+
 Order and rules:
 - One Kaggle session at a time (one kernel). Each run gets a `runs/REGISTRY.md` row before it starts.
 - After E1: build the bank (`tools/build_bank.py`) and MFR maps (`tools/build_mfr_maps.py`) locally from E1's logs; no GPU. MFR map precision/recall against the ground truth is reported as a result.

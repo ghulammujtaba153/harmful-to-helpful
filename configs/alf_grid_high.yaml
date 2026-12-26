@@ -1,0 +1,49 @@
+# E3 main grid, drift level high (docs/experiment_plan.md). Protocol = D3 (decided 2026-12-25,
+# preregistration deviations log): command formats + one fixed train example per task type,
+# both shown in the env's (drifted) wording; no admissible-command list. Memory bank in the
+# canonical wording (E1); the env is drifted, so un-repaired memory is stale.
+# 140 valid_seen + 134 valid_unseen x [no_memory, raw, exact, mfr, ground, mfr_ground] = 1644 episodes.
+run_name: alf_grid_high_v1
+model:
+  name: qwen2.5:14b
+  server: ollama
+  base_url: http://127.0.0.1:11434/v1
+  base_urls:
+    - http://127.0.0.1:11434/v1
+    - http://127.0.0.1:11435/v1
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 256
+  num_ctx: 16384
+env:
+  type: alfworld
+  max_steps: 50
+  action_view: formats   # command formats instead of the admissible-command list (as D1)
+  fewshot: data/fewshot/alf_fewshot_v1.json   # D3: one fixed example per task type
+drift:
+  env: high
+  seed: 0
+memory:
+  bank: data/banks/alf_train_v1.jsonl
+  format: trajectory
+  top_k: 1
+  embedder: {type: ollama, model: "nomic-embed-text:v1.5", prefix: "search_query: "}
+mfr:
+  map: data/maps/high_s0.json
+splits:
+  seen:
+    source: dev        # valid_seen, 140 games
+    stratify: true
+  unseen:
+    source: test       # valid_unseen, 134 games
+    stratify: true
+conditions: [no_memory, raw, exact, mfr, ground, mfr_ground]
+seeds: [0]
+checkpoint:
+  backend: hf
+  repo_id: Mujtabaai/memp-checkpoints
+  upload_interval_s: 600
+time_budget_s: 40500
+kaggle:
+  owner: saminaakbar
+  kernel_slug: memp-runner

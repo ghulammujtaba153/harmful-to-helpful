@@ -108,4 +108,5 @@
   - Reading: with the usual ALFWorld protocol (no admissible list, one worked example), stale-wording memory **hurts** (MATE's direction, smaller size: −12.7 vs MATE's −52), and repairing the wording turns it into a gain over no memory. In E2 the admissible list masked both effects. Diagnostic, not confirmatory: D3's protocol was chosen after seeing E2 and D1 (logged in the preregistration deviations).
 - GPU-hours this week: ~30.
 - Decision needed from the human: adopt the D3 protocol for E3–E5 (see STATUS.md).
+- Human: "okay" → E3–E5 switch to the D3 protocol (preregistration deviation logged; docs/experiment_plan.md). Fix before launch: under drift the few-shot example is rendered in the env's grammar (`runner.main.render_fewshot`; identity under no drift, tested), so the example never shows stale wording. Configs `configs/alf_grid_{medium,high,low,none}.yaml`. E3 medium registered and launched first.
 

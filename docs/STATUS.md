@@ -37,7 +37,7 @@ Last updated: 2026-12-25. History: `docs/progress.md` (one entry per session). D
 - Commits: message via a file written with Python (no BOM), `git commit -F`, ending with the Co-Authored-By line. Push via PowerShell.
 
 ## Waiting on the human
-- **Decision after D3 (2026-12-25):** adopt the D3 protocol (formats + one fixed example per type, no admissible list) for E3–E5? Under it the H0-check reproduces (raw −12.7 vs no memory, p=0.021) and exact repair gives +26.9 over raw. Needs: preregistration deviation, re-check E3 cost (D3 ran ≈5.3 h for 402 episodes).
+- **E3 running (2026-12-25, human: "okay"):** D3 protocol for E3–E5. Order medium → high → low → none (`configs/alf_grid_<level>.yaml`). A run that stops PARTIAL at 11h15m resumes by pushing the same `[run:configs/alf_grid_<level>.yaml]` tag again. Kaggle quota ~30 GPU-h/week, so E3 takes ~3 weeks.
 - Done earlier: ScienceWorld prompt frozen 2026-12-23 (hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`).
 
 ## Next steps, in order
