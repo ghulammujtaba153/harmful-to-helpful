@@ -110,3 +110,19 @@
 - Decision needed from the human: adopt the D3 protocol for E3–E5 (see STATUS.md).
 - Human: "okay" → E3–E5 switch to the D3 protocol (preregistration deviation logged; docs/experiment_plan.md). Fix before launch: under drift the few-shot example is rendered in the env's grammar (`runner.main.render_fewshot`; identity under no drift, tested), so the example never shows stale wording. Configs `configs/alf_grid_{medium,high,low,none}.yaml`. E3 medium registered and launched first.
 
+
+## 2026-12-27/28 — E3 medium launched and resumed
+- Found that E3 had **not** been launched on 2026-12-25: the configs and runner/test changes were uncommitted, so no `[run:...]` commit had reached GitHub (Kaggle kernel idle, last run D3). The 12-25 entry above says "launched"; it was only registered.
+- Tests 119/119 passed. Committed and pushed `e57adc7` with `[run:configs/alf_grid_medium.yaml]` (human: "yes"). Session 1 started 2026-12-26 22:35 UTC on 2× T4 and stopped at the time budget: **PARTIAL 771/1644** (valid_seen only, 128–129 per condition).
+- Health check of session 1 (no success rates looked at; analysis waits for the full grid): 771 unique episode ids, 0 error rows, one git SHA and prompt hash (`59dee4278fe0`), mean 38.9 LLM calls/episode, mean invalid-command rate 0.425 (max 0.96). HF archive `runs/alf_grid_medium_v1/` holds STATUS `PARTIAL 771/1644` and 771 results rows, so the resume seed is complete.
+- Resumed with an empty commit `0d74827` (same tag; human: "yes"); session 2 RUNNING on 2026-12-28. Its episodes carry git_sha 0d74827 (code identical to e57adc7): group by run, not SHA, in the analysis.
+- Note: `kaggle kernels output` over this connection is slow and drops; use `--file-pattern` to skip the multi-MB `ollama_gpu*.log` files.
+- GPU-hours this week: ~11 (session 1) + session 2 in progress.
+- Next: when session 2 stops, check STATUS; if PARTIAL, push the same tag again (session 3); then E3 high.
+
+## 2026-12-29 — E3 medium session 3
+- Session 2 (commit 0d74827) ran 2026-12-27 20:26 → 12-28 07:42 UTC: **PARTIAL 1446/1644**, 675 new episodes (~60 eps/h, slower than session 1's ~69), 0 errors, 1446 unique ids. valid_seen complete (140 per condition); valid_unseen 101/134 per condition.
+- Kaggle sat idle ~25 h waiting for the resume push (AUTO_RESUME is not on).
+- Human: "push it to continue" → this commit (docs + same `[run:configs/alf_grid_medium.yaml]` tag) launches session 3 for the last 198 episodes (≈3.5 GPU-h).
+- GPU-hours this quota week: ~22.5 + session 3.
+- Remaining after E3 medium: E3 high/low/none (~65 GPU-h), E4 (~45), E5 (~54; needs the human's two model choices), E6 (SciDrift not built); analysis scripts not written.
