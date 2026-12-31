@@ -37,3 +37,9 @@
 - Taken as approval of the plan in `docs/experiment_plan.md` (reduced design A from docs/phase2_gaps.md, ≈196 GPU-h for E1–E5; ScienceWorld E6 after SciDrift is built). Runs go in order E1 → E5, one Kaggle session at a time.
 - Power analysis moved after E2/E3 (deviation logged in docs/preregistration.md): the eval sets are the full ALFWorld splits, so it cannot change n.
 - Kaggle's free quota (≈30 GPU-h/week) means the queue spans several weeks; results are reported per experiment as each one completes.
+
+## 2026-12-31 — Grounder v2 and a medium rerun (human: "yes")
+- **Chosen:** fix the grounder as v2 (only furniture-like types, taken from the train bank's first observations, can be judged absent) and rerun the two ground conditions at medium drift (548 episodes) before E3 high.
+- **Why:** v1 deleted every manipulation step from memory (`results/e3_medium.md`), so it did not test state grounding.
+- **Alternative rejected:** keep v1 and report H3 as negative.
+- Post hoc; logged in the preregistration deviations. v1 code, conditions and results are kept.

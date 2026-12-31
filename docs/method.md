@@ -99,6 +99,10 @@ therefore one call per condition, not per episode. The cost is still reported.
 - For each memory action, every entity fill absent from the current observation or admissible
   set is replaced by the same-type present entity with the lowest index. If there is none, the
   line is dropped.
+- **v2 (2026-12-31, used from E3 high on and in the E3 medium rerun):** the first observation lists
+  furniture but no small objects, so the rule above (v1) dropped every manipulation step. In v2 an
+  entity can be judged absent only if its type occurs in the first observations of the train memory
+  bank. Such entities are renumbered or dropped as in v1; entities of any other type are kept.
 - F3 entity renames are handled only when the type mapping has been learned by MFR step 3.
   Otherwise the entity is left as is. Measuring that interaction is the point of H3.
 

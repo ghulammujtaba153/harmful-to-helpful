@@ -7,6 +7,7 @@
 | I3 | inferred repair | mfr    | none          |
 | I4 | ground          | none   | deterministic |
 | I5 | mfr + ground    | mfr    | deterministic |
+| I4v2, I5v2 | same, corrected grounder | none / mfr | visible |
 (I0 = NoMemory.)
 
 `exact` uses the ground-truth map from the memory's grammar to the environment's grammar
@@ -19,10 +20,10 @@ from __future__ import annotations
 from drift.grammar import IDENTITY, Grammar, translate
 from memory import MemoryContext
 from memory.bank import FORMATS, LeakageError, MemoryBank, Retriever, game_key, render_memory
-from memory.ground import ground_action, present_entities
+from memory.ground import ground_action, present_entities, start_visible_types
 
 REPAIRS = ("none", "exact", "mfr")
-GROUNDS = ("none", "deterministic")
+GROUNDS = ("none", "deterministic", "visible")   # v1, v2: see memory/ground.py
 
 
 class MemoryCondition:
@@ -37,6 +38,8 @@ class MemoryCondition:
         self.fmt, self.top_k, self.repair, self.ground = fmt, top_k, repair, ground
         self.g_env, self.inferred = g_env, inferred_map
         self._keys = bank.source_keys
+        self._start_visible = (start_visible_types(m.first_obs for m in bank.memories)
+                               if ground == "visible" else None)
 
     @property
     def intervention(self) -> str:
@@ -70,11 +73,11 @@ class MemoryCondition:
         for m, score in hits:
             mtask, steps, unmapped = self._repair(m)
             stats["unmapped"] += unmapped
-            if self.ground == "deterministic":
+            if self.ground != "none":
                 present = present_entities(first_obs, admissible or [])
                 kept = []
                 for st in steps:
-                    g = ground_action(st["action"], present)
+                    g = ground_action(st["action"], present, self._start_visible)
                     if g is None:
                         stats["ground_dropped"] += 1
                         continue

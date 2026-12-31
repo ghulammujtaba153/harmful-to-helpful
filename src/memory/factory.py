@@ -6,7 +6,7 @@ Config blocks (docs/method.md §6):
     memory: {bank: data/banks/x.jsonl, grammar: none|legacy, format: trajectory, top_k: 1,
              embedder: {type: hash} | {type: ollama, model: nomic-embed-text}}
     mfr:    {map: data/maps/x.json}                   # InferredMap, needed by mfr conditions
-    conditions: [no_memory, raw, exact, mfr, ground, mfr_ground]
+    conditions: [no_memory, raw, exact, mfr, ground_v2, mfr_ground_v2]   # ground, mfr_ground = v1
 
 `memory.grammar: legacy` rewrites the (canonical) bank into the THOR/MemP wording: the real
 drift anchor for the MATE reproduction check (env stays canonical).
@@ -28,6 +28,8 @@ SPECS = {  # name -> (repair, ground)
     "mfr": ("mfr", "none"),
     "ground": ("none", "deterministic"),
     "mfr_ground": ("mfr", "deterministic"),
+    "ground_v2": ("none", "visible"),
+    "mfr_ground_v2": ("mfr", "visible"),
 }
 
 

@@ -126,3 +126,14 @@
 - Human: "push it to continue" → this commit (docs + same `[run:configs/alf_grid_medium.yaml]` tag) launches session 3 for the last 198 episodes (≈3.5 GPU-h).
 - GPU-hours this quota week: ~22.5 + session 3.
 - Remaining after E3 medium: E3 high/low/none (~65 GPU-h), E4 (~45), E5 (~54; needs the human's two model choices), E6 (SciDrift not built); analysis scripts not written.
+
+## 2026-12-31 — E3 medium complete; grounder flaw found
+- **E3 medium `alf_grid_medium_v1` COMPLETE 1644/1644** (session 3, commit 7026071, ended 2026-12-29 14:55 UTC; 198 new episodes). 1644 unique ids, one prompt hash (`59dee4278fe0`), 274 per condition. HF archive has all 1644 rows. Kaggle has been idle since. Tables: `results/e3_medium.md` (+ .json).
+  - no memory 21.5%, raw 19.7%, exact 50.0%, MFR 50.0%, ground 20.1%, MFR+ground 27.7%.
+  - raw − no memory −1.8 (p=0.62); MFR − raw +30.3 (Holm p<0.0001); MFR − exact 0.0; MFR+ground − MFR −22.3 (Holm p<0.0001).
+  - H2 at medium: recovery 100% (bootstrap 95% CI 83.5–120.3), above the 80% threshold.
+  - H3 on valid_unseen: MFR+ground − MFR −20.1 (Holm p=0.0001), MFR+ground − ground +10.4 (Holm p=0.016). Not supported for this model.
+- **Cause of the grounding loss:** the grounder runs once on the first observation, which does not list small objects, so it drops 100% of take/move/clean/cool/heat/use steps (offline replay, matches the logged counts in 274/274 episodes). The code follows docs/method.md §3; the design is at fault.
+- Human: "yes" → grounder v2 implemented (`src/memory/ground.py`; conditions `ground_v2`, `mfr_ground_v2`; v1 unchanged; runner v0.6.2). 120 tests pass. Replay on the E3 medium games: v1 matches the logs in 274/274 episodes for both ground conditions; v2 drops 544 actions instead of 1375.
+- Deviation logged (post hoc). E3 high/low/none configs switched to the v2 conditions. `alf_grid_medium_g2_v1` (548 episodes) registered and launched by this commit.
+- GPU-hours, E3 medium in total: ~26 (sessions of ~11, ~11.3 and ~3.5).

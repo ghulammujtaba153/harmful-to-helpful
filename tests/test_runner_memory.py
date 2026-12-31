@@ -1,4 +1,4 @@
-"""End-to-end: runner + drift + memory bank + all six conditions on MockEnv / mock LLM."""
+"""End-to-end: runner + drift + memory bank + all conditions on MockEnv / mock LLM."""
 import json
 
 import pytest
@@ -10,7 +10,7 @@ from runner.main import run
 from tests.mock_llm import MockLLMServer
 from tests.test_memory_bank import scripted_run
 
-CONDS = ["no_memory", "raw", "exact", "mfr", "ground", "mfr_ground"]
+CONDS = ["no_memory", "raw", "exact", "mfr", "ground", "mfr_ground", "ground_v2", "mfr_ground_v2"]
 
 
 @pytest.fixture(scope="module")
@@ -53,11 +53,13 @@ def cfg_for(tmp_path, llm, level, bp, mp):
 @pytest.mark.parametrize("level", ["none", "medium"])
 def test_all_conditions_run(tmp_path, llm, level):
     bp, mp = files(tmp_path, level)
-    assert run(cfg_for(tmp_path, llm, level, bp, mp), tmp_path / "local") == "COMPLETE 36/36"
+    assert run(cfg_for(tmp_path, llm, level, bp, mp), tmp_path / "local") == "COMPLETE 48/48"
     rows = [json.loads(l) for l in open(tmp_path / "remote/runs" / f"mem_{level}" / "results.jsonl")]
     by = {r["condition"]: r for r in rows}
     assert by["no_memory"]["memory_ids"] == [] and by["raw"]["memory_ids"]
     assert by["mfr_ground"]["intervention"] == "repair=mfr,ground=deterministic"
+    assert by["ground_v2"]["intervention"] == "repair=none,ground=visible"
+    assert by["mfr_ground_v2"]["intervention"] == "repair=mfr,ground=visible"
     assert all("memory_stats" in r for r in rows)
     tr = [json.loads(l) for l in open(tmp_path / "remote/runs" / f"mem_{level}" / "trajectories.jsonl")]
     assert "admissible_list" in tr[0]["transcript"][0]

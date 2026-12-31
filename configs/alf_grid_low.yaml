@@ -2,7 +2,7 @@
 # preregistration deviations log): command formats + one fixed train example per task type,
 # both shown in the env's (drifted) wording; no admissible-command list. Memory bank in the
 # canonical wording (E1); the env is drifted, so un-repaired memory is stale.
-# 140 valid_seen + 134 valid_unseen x [no_memory, raw, exact, mfr, ground, mfr_ground] = 1644 episodes.
+# 140 valid_seen + 134 valid_unseen x [no_memory, raw, exact, mfr, ground_v2, mfr_ground_v2] = 1644 episodes.
 run_name: alf_grid_low_v1
 model:
   name: qwen2.5:14b
@@ -37,7 +37,7 @@ splits:
   unseen:
     source: test       # valid_unseen, 134 games
     stratify: true
-conditions: [no_memory, raw, exact, mfr, ground, mfr_ground]
+conditions: [no_memory, raw, exact, mfr, ground_v2, mfr_ground_v2]
 seeds: [0]
 checkpoint:
   backend: hf

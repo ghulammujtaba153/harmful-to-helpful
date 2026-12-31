@@ -24,6 +24,10 @@ order medium → high → low → none (`configs/alf_grid_<level>.yaml`, run nam
 medium and high = 1,644 episodes each (≈ 22–24 h, 2–3 sessions), low 1,644, none 822. A run
 cut off at 11h15m resumes by pushing the same `[run:...]` tag again.
 
+**Grounder v2 (decided 2026-12-31, human: "yes"):** `ground` / `mfr_ground` mean `ground_v2` / `mfr_ground_v2`
+in all runs after E3 medium. Extra run E3-g2 (`configs/alf_grid_medium_g2.yaml`, 548 episodes, ≈ 8–9 GPU-h)
+measures them at medium drift.
+
 Order and rules:
 - One Kaggle session at a time (one kernel). Each run gets a `runs/REGISTRY.md` row before it starts.
 - After E1: build the bank (`tools/build_bank.py`) and MFR maps (`tools/build_mfr_maps.py`) locally from E1's logs; no GPU. MFR map precision/recall against the ground truth is reported as a result.
