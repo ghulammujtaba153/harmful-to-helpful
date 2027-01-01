@@ -202,7 +202,8 @@ def _init_worker(url_queue, cfg: dict) -> None:
         fewshot=render_fewshot(load_fewshot(cfg, cfg.get("_code_root", ".")), g),
         llm=LLMClient(url, model_cfg["name"], temperature=model_cfg.get("temperature", 1.0),
                       top_p=model_cfg.get("top_p", 1.0), max_tokens=model_cfg.get("max_tokens", 256),
-                      stop=model_cfg.get("stop", ["\nObservation:"])),
+                      stop=model_cfg.get("stop", ["\nObservation:"]),
+                      reasoning_effort=model_cfg.get("reasoning_effort")),
         conditions=build_conditions(cfg, base_url=url, root=Path(cfg.get("_code_root", "."))),
     )
 

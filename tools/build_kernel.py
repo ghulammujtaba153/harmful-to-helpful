@@ -29,7 +29,7 @@ PACKED = ["src", "configs", "data", "requirements-kaggle.txt"]  # data/: memory 
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 DEFAULT_OWNER = "saminaakbar"
 DEFAULT_SLUG = "memp-runner"
-RUNNER_VERSION = "0.6.2"
+RUNNER_VERSION = "0.6.3"
 SCIWORLD_VERSION = "1.2.3"
 # Big or temporary files go to /tmp; Kaggle keeps /kaggle/working as the notebook output,
 # so only results, logs and STATUS.txt belong there.

@@ -28,7 +28,9 @@ class LLMClient:
         timeout_s: float = 300,
         retries: int = 3,
         stop: list[str] | None = None,
+        reasoning_effort: str | None = None,
     ):
+        self.reasoning_effort = reasoning_effort   # "none" = thinking off (Ollama /v1); None = field not sent
         self.stop = stop
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model, self.temperature, self.top_p = model, temperature, top_p
@@ -44,6 +46,8 @@ class LLMClient:
         }
         if seed is not None:
             body["seed"] = seed
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
         if self.stop:
             body["stop"] = self.stop
         last: Exception | None = None

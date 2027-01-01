@@ -137,3 +137,11 @@
 - Human: "yes" → grounder v2 implemented (`src/memory/ground.py`; conditions `ground_v2`, `mfr_ground_v2`; v1 unchanged; runner v0.6.2). 120 tests pass. Replay on the E3 medium games: v1 matches the logs in 274/274 episodes for both ground conditions; v2 drops 544 actions instead of 1375.
 - Deviation logged (post hoc). E3 high/low/none configs switched to the v2 conditions. `alf_grid_medium_g2_v1` (548 episodes) registered and launched by this commit.
 - GPU-hours, E3 medium in total: ~26 (sessions of ~11, ~11.3 and ~3.5).
+- E5 model shortlist prepared in `docs/models.md` (registry, licence and published-baseline checks). Human: "ok" → screen prepared, not launched: three configs, `scripts/screen_models.py` (rule fixed before any screen ran), `reasoning_effort` option in the LLM client (runner v0.6.3). 127 tests pass. Kaggle rerun `alf_grid_medium_g2_v1` RUNNING at the last check.
+
+## 2027-01-01 — Grounder v2 rerun complete; E5 screen started
+- **`alf_grid_medium_g2_v1` COMPLETE 548/548** (commit a2029f3, 2026-12-31 06:01 → 15:23 UTC, ≈9.3 session-h). 548 unique ids, prompt hash `59dee4278fe0`; logged drops (544) match the offline prediction. Tables: `results/e3_medium_g2.md` (+ .json).
+  - Both splits: ground_v2 53/274 = 19.3%, mfr_ground_v2 136/274 = 49.6%; MFR alone 50.0%.
+  - H3 on valid_unseen: MFR+ground v2 − MFR 0.0 (16 vs 16, p=1.0, CI −8.2 to +8.2); MFR+ground v2 − ground v2 +32.8 (Holm p<0.0001). **H3 not supported for qwen2.5:14b at medium drift**; it now needs both E5 models.
+  - No further change to the grounder: v2 was the one post-hoc fix.
+- `alf_screen_qwen25_7b_v1` launched by this commit; Gemma 4 and Llama 3.1 screens follow one at a time.

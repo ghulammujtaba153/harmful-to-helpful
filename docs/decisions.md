@@ -43,3 +43,8 @@
 - **Why:** v1 deleted every manipulation step from memory (`results/e3_medium.md`), so it did not test state grounding.
 - **Alternative rejected:** keep v1 and report H3 as negative.
 - Post hoc; logged in the preregistration deviations. v1 code, conditions and results are kept.
+
+## 2026-12-31 — E5 model shortlist and screen (human: "ok")
+- **Chosen:** screen `qwen2.5:7b`, `gemma4:e4b` and `llama3.1:8b` (fallback for Gemma) on 60 unused train games each, no memory, then fix the two E5 models by the rule in `docs/models.md`.
+- **Why:** no published ALFWorld baseline was found for Gemma 4; a baseline near 0 or 100% cannot show help or harm. No memory method is run, so the choice cannot favour MFR.
+- **Order:** after `alf_grid_medium_g2_v1` finishes, before E3 high. One Kaggle session per model.
