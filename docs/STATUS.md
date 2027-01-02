@@ -8,7 +8,7 @@ Last updated: 2027-01-02. History: `docs/progress.md` (one entry per session). D
 - **Main threat:** MATE (arXiv 2609.35808) uses the same setup (MemP ALFWorld, Qwen2.5-14B). Our pilot result "repair alone didn't help" must be re-measured first (H0-check).
 - **Literature:** `lit/` (53 included papers, `lit/papers.csv` with verified URLs, review in `lit/review.md`). 9 papers have been read in full; the plan wants ≥30, so reading continues alongside Phase 3.
 
-## Code that exists (127 tests pass: `.venv/Scripts/python -m pytest -q`)
+## Code that exists (132 tests pass: `.venv/Scripts/python -m pytest -q`)
 | Part | File | State |
 |---|---|---|
 | Agent loop, runner, Kaggle kernel builder | `src/agent/`, `src/runner/main.py`, `tools/build_kernel.py` (v0.5.0) | Works on Kaggle (Phase 0 and two ScienceWorld runs) |
@@ -51,4 +51,5 @@ Last updated: 2027-01-02. History: `docs/progress.md` (one entry per session). D
    D3 done (results/d3_fewshot.md): + one example per type. no memory 40.3%, raw 27.6%, exact 54.5%. **H0-check reproduces** (raw − no memory −12.7, Holm p=0.021). The human adopted this protocol for E3–E5 (2026-12-25).
 4. E3 medium done (results/e3_medium.md): MFR = exact repair (H2 threshold met at medium), H3 comparison against MFR alone fails with the current grounder. Grounder v2 rerun done (results/e3_medium_g2.md): grounding neutral. Next: E5 screens, then high → low → none (these configs now use the v2 grounder). E4–E5 per `docs/experiment_plan.md`; E5 needs two more models chosen in `docs/models.md`.
 5. SciDrift grammar for ScienceWorld, then E6.
-6. Analysis scripts (GLMM, McNemar+Holm, paired bootstrap, Wilson CIs, AUROC) and the power analysis from E2/E3.
+6. Analysis scripts: McNemar+Holm, bootstrap and Wilson in `scripts/analyze.py`; H1 mixed model in `scripts/glmm.py` (verdict needs all four drift levels); power in `scripts/power.py` (`results/power.md`). Still to write: H2 recovery CI script, H4 AUROC.
+   - **Open design problem:** H1 needs a four-level trend in one of the two E5 models, but E5 plans only medium and high (power 8-14%). Adding raw + no memory at none and low (536 episodes per model, about 7 GPU-h each) raises it to 46-87%. Human decision needed before E5.

@@ -6,3 +6,5 @@ huggingface_hub
 kaggle
 requests
 pypdf
+numpy
+scipy
