@@ -144,4 +144,7 @@
   - Both splits: ground_v2 53/274 = 19.3%, mfr_ground_v2 136/274 = 49.6%; MFR alone 50.0%.
   - H3 on valid_unseen: MFR+ground v2 − MFR 0.0 (16 vs 16, p=1.0, CI −8.2 to +8.2); MFR+ground v2 − ground v2 +32.8 (Holm p<0.0001). **H3 not supported for qwen2.5:14b at medium drift**; it now needs both E5 models.
   - No further change to the grounder: v2 was the one post-hoc fix.
-- `alf_screen_qwen25_7b_v1` launched by this commit; Gemma 4 and Llama 3.1 screens follow one at a time.
+- `alf_screen_qwen25_7b_v1`: commit ada7a00 was meant to launch it, but the workflow failed at "Push to Kaggle". `kaggle quota`: GPU 35.70 h used of 30 h, 0 remaining, refresh 2027-01-02 00:00 UTC. No episode ran. Relaunch after the refresh; then Gemma 4 and Llama 3.1, one at a time.
+
+## 2027-01-02
+- Kaggle GPU quota reset (0/30 h used), kernel idle. Relaunch of `alf_screen_qwen25_7b_v1` pushed with this commit.

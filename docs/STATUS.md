@@ -1,6 +1,6 @@
 # Current status: read this first when resuming
 
-Last updated: 2027-01-01. History: `docs/progress.md` (one entry per session). Decisions: `docs/decisions.md`. Rules: `RESEARCH_MASTER_PROMPT.md` and `CLAUDE.md`.
+Last updated: 2027-01-02. History: `docs/progress.md` (one entry per session). Decisions: `docs/decisions.md`. Rules: `RESEARCH_MASTER_PROMPT.md` and `CLAUDE.md`.
 
 ## Where the project is
 - **Experiments running (Phase 5).** Gates 1–3 decided (Gate 3 by the human's instruction to run all experiments; `docs/decisions.md`). Run queue E1–E6 with costs: **`docs/experiment_plan.md`**. Check `runs/REGISTRY.md` for what is running.
@@ -39,7 +39,7 @@ Last updated: 2027-01-01. History: `docs/progress.md` (one entry per session). D
 - Commits: message via a file written with Python (no BOM), `git commit -F`, ending with the Co-Authored-By line. Push via PowerShell.
 
 ## Waiting on the human
-- Nothing right now. Grounder v2 approved 2026-12-31 (`docs/decisions.md`); its medium rerun is COMPLETE and analysed. Now running: the three E5 model screens (`alf_screen_qwen25_7b_v1` launched 2027-01-01; push the next `[run:...]` tag when each ends) (`configs/alf_screen_{qwen25_7b,gemma4_e4b,llama31_8b}.yaml`, about 1 h each, one at a time; judge with `scripts/screen_models.py`), then launch E3 high.
+- Nothing right now. Grounder v2 approved 2026-12-31 (`docs/decisions.md`); its medium rerun is COMPLETE and analysed. The GPU quota reset on 2027-01-02 (30 h until 2027-01-09 00:00 UTC; check with `.venv/Scripts/python -m kaggle quota`). Now: the three E5 model screens; `alf_screen_qwen25_7b_v1` relaunch pushed 2027-01-02 (confirm on Kaggle: a failed push leaves the old kernel version), then push the next `[run:...]` tag when each ends (`configs/alf_screen_{qwen25_7b,gemma4_e4b,llama31_8b}.yaml`, about 1 h each, one at a time; judge with `scripts/screen_models.py`), then launch E3 high.
 - After that: E3 high (~26 GPU-h), low (~26), none (~13), on the D3 protocol (`configs/alf_grid_<level>.yaml`). A run that stops PARTIAL at 11h15m resumes by pushing the same `[run:...]` tag again. Kaggle quota ~30 GPU-h/week.
 - E5 models: shortlist approved 2026-12-31, final choice follows from the screens (`docs/models.md`).
 - Done earlier: ScienceWorld prompt frozen 2026-12-23 (hashes `e9ef2d9ed7cb` + `91ada6f9babf`, guarded by `tests/test_frozen.py`).
