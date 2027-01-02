@@ -148,3 +148,4 @@
 
 ## 2027-01-02
 - Kaggle GPU quota reset (0/30 h used), kernel idle. Relaunch of `alf_screen_qwen25_7b_v1` pushed with this commit.
+- `alf_screen_qwen25_7b_v1` COMPLETE 60/60 (07:13 to 08:05 UTC, 0.91 GPU-h): 3/60 = 5.0%, format 64.0%; rejected by the fixed rule. `alf_screen_gemma4_e4b_v1` pushed next.

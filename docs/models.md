@@ -33,6 +33,8 @@ Excluded: `qwen2.5:3b` (research-only licence); Gemma 3 4B (0.8% zero-shot, arXi
 
 **Screen before E5 (approved):** no-memory only, 60 stratified train games per model (disjoint from the E1 games), no drift, D3 protocol, for these three models (`configs/alf_screen_*.yaml`). Rule fixed in advance (`scripts/screen_models.py`): accept a model if its success is 15-75% and at least 90% of its replies contain both a Think and an Action line; if Gemma fails, use Llama. No memory condition is run, so the choice cannot favour our method.
 
+**Screen result 2027-01-02:** `qwen2.5:7b` rejected (5.0% success, 64.0% of replies in format; `results/e5_screen.md`). The rule gives a fallback for Gemma only, so the smaller-main-family slot is open and needs a human decision.
+
 **Before any Gemma 4 or Qwen3+ run:** `src/agent/llm.py` now has a `reasoning_effort` option (sent only when set; `none` in the Gemma config, not yet tested on a real server). Ollama's OpenAI-compatible endpoint documents `reasoning_effort`; whether `none` works for these models must be tested. With max_tokens 256, leftover thinking could cut off the action.
 
 **To state in the paper:** E5 reuses the memory bank written by qwen2.5:14b, so it also tests cross-model memory transfer.
