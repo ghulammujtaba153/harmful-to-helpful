@@ -47,4 +47,4 @@ def test_screen_configs_play_only_unused_train_games():
     for c in cfgs:
         assert c["splits"] == {"screen": {"source": "train", "n": 60, "offset": 500, "stratify": True}}
         assert c["conditions"] == ["no_memory"] and "memory" not in c and "drift" not in c
-        assert (c["model"].get("reasoning_effort") == "none") == c["model"]["name"].startswith("gemma4")
+        assert (c["model"].get("reasoning_effort") == "none") == c["model"]["name"].startswith(("gemma4", "qwen3:"))

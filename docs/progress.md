@@ -154,3 +154,4 @@
   - Power (`results/power.md`): detectable paired differences about 8-11 points with 274 games and 12-16 with 134. H1 slope of -0.3 log-odds per level: 72-78% in the main model (assuming 40-55% success without drift); E5 as planned 8%.
   - A first simulation used one random seed for every row and gave 4.8% false positives; 3,000 other simulations gave 2.0% and five more seeds averaged 2.3%, so it was that seed. Each row now has its own seed.
 - `alf_screen_gemma4_e4b_v1` COMPLETE 60/60: 7/60 = 11.7%, format 100%; rejected by the fixed rule. `alf_screen_llama31_8b_v1` pushed next.
+- Human approved a `qwen3:8b` screen (`configs/alf_screen_qwen3_8b.yaml`, same games and rule); to launch when the Llama screen ends. The E5 drift-level extension is still undecided.
